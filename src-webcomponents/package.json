@@ -9,7 +9,7 @@
     "dev": "vite --host 127.0.0.1"
   },
   "devDependencies": {
-    "@iobroker/types": "^7.2.5",
+    "@iobroker/types": "^8.0.0",
     "@iobroker/web-components": "^0.8.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
