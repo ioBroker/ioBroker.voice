@@ -59,14 +59,18 @@
   "Third wake word": "Terza parola di attivazione",
   "Detection threshold": "Soglia di rilevamento",
   "Upload ONNX wake word model": "Carica modello ONNX della parola di attivazione",
-  "Speech synthesis (Piper)": "Sintesi vocale (Piper)",
+  "Speech synthesis": "Sintesi vocale",
   "Piper runs locally without Python. Standard voices are listed here; the runtime and a voice are downloaded automatically on first synthesis. Select another voice and download it in advance if desired.": "Piper funziona localmente senza Python. Le voci standard sono elencate qui; il runtime e una voce vengono scaricati automaticamente alla prima sintesi. Se lo desideri, seleziona un'altra voce e scaricala in anticipo.",
-  "Default Piper voice": "Voce Piper predefinita",
+  "Default voice": "Voce predefinita",
+  "Supertonic 3 sounds more natural than Piper and speaks 31 languages with each of its ten voices, among them German, English and Russian. It needs about 450 MB of memory and a fast CPU: a Raspberry Pi 5 is the minimum. The model (139 MB) is downloaded once. Its license (OpenRAIL-M) forbids some uses, for example imitating a person without consent.": "Supertonic 3 suona più naturale di Piper e parla 31 lingue con ognuna delle sue dieci voci, tra cui tedesco, inglese e russo. Richiede circa 450 MB di memoria e una CPU veloce: un Raspberry Pi 5 è il minimo. Il modello (139 MB) viene scaricato una sola volta. La sua licenza (OpenRAIL-M) vieta alcuni usi, per esempio imitare una persona senza il suo consenso.",
+  "Quality steps of Supertonic": "Passi di qualità di Supertonic",
+  "More steps sound cleaner and take longer. Default: 5": "Più passi suonano più puliti e richiedono più tempo. Predefinito: 5",
   "Download selected voice": "Scarica la voce selezionata",
   "Upload two matching files for each custom voice: name.onnx and name.onnx.json. Use a Piper voice model compatible with Piper 2023.11.14-2, with an eSpeak voice and sample rate from 8 to 48 kHz. Model limit: 150 MiB; JSON config limit: 256 KiB. Check the voice license yourself. An incompatible model is rejected during synthesis.": "Carica due file corrispondenti per ogni voce personalizzata: name.onnx e name.onnx.json. Usa un modello vocale Piper compatibile con Piper 2023.11.14-2, con una voce eSpeak e una frequenza di campionamento da 8 a 48 kHz. Limite del modello: 150 MiB; limite della configurazione JSON: 256 KiB. Verifica tu stesso la licenza della voce. Un modello incompatibile viene rifiutato durante la sintesi.",
   "Upload custom Piper voice files": "Carica file vocali Piper personalizzati",
   "Speech recognition model": "Modello di riconoscimento vocale",
   "Canary is told the language of the speech by the caller (ioBroker.assistant sends the language of the wake word, the OpenAI API the field \"language\"): accented speech stays in its language instead of turning into English or Cyrillic words. It needs about 1.1 GB of disk, 1.7 GB of memory and about twice the time of Parakeet. A request without a language is recognised in the language of the system.": "A Canary viene indicata la lingua del parlato dal chiamante (ioBroker.assistant invia la lingua della parola di attivazione, l'API OpenAI il campo \"language\"): il parlato con accento resta nella sua lingua invece di diventare parole inglesi o cirilliche. Richiede circa 1,1 GB di disco, 1,7 GB di memoria e circa il doppio del tempo di Parakeet. Una richiesta senza lingua viene riconosciuta nella lingua del sistema.",
   "Parakeet TDT 0.6B v3 (detects the language)": "Parakeet TDT 0.6B v3 (riconosce la lingua)",
-  "Canary 1B v2 (is told the language)": "Canary 1B v2 (riceve la lingua)"
+  "Canary 1B v2 (is told the language)": "Canary 1B v2 (riceve la lingua)",
+  "Try the voice": "Prova la voce"
 }

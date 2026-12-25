@@ -9,8 +9,10 @@ export interface CorrectionRow {
 export interface VoiceConfig {
     /** Set once the settings were taken over from ai-parakeet.<n> (the name of this adapter up to 0.1.x) */
     migratedFrom?: string;
-    /** Default Piper voice for local text-to-speech */
+    /** Default voice for local text-to-speech: a Piper voice or `supertonic:F1` … `supertonic:M5` */
     ttsVoice: string;
+    /** Steps of Supertonic: more sound better and take longer */
+    supertonicSteps: number | string;
     wakewordModel: string;
     wakewordModel2: string;
     wakewordModel3: string;

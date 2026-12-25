@@ -725,17 +725,17 @@
               {
                 "value": "server",
                 "label": {
-                  "en": "Piper on adapter",
-                  "de": "Piper im Adapter",
-                  "ru": "Piper в адаптере",
-                  "pt": "Piper no adaptador",
-                  "nl": "Piper in adapter",
-                  "fr": "Piper sur l’adaptateur",
-                  "it": "Piper nell’adattatore",
-                  "es": "Piper en el adaptador",
-                  "pl": "Piper w adapterze",
-                  "uk": "Piper в адаптері",
-                  "zh-cn": "适配器上的 Piper"
+                  "en": "Voice of the adapter",
+                  "de": "Stimme des Adapters",
+                  "ru": "Голос адаптера",
+                  "pt": "Voz do adaptador",
+                  "nl": "Stem van de adapter",
+                  "fr": "Voix de l’adaptateur",
+                  "it": "Voce dell’adattatore",
+                  "es": "Voz del adaptador",
+                  "pl": "Głos adaptera",
+                  "uk": "Голос адаптера",
+                  "zh-cn": "适配器语音"
                 }
               }
             ]
@@ -744,17 +744,17 @@
             "type": "selectSendTo",
             "default": "",
             "label": {
-              "en": "Piper voice",
-              "de": "Piper-Stimme",
-              "ru": "Голос Piper",
-              "pt": "Voz Piper",
-              "nl": "Piper-stem",
-              "fr": "Voix Piper",
-              "it": "Voce Piper",
-              "es": "Voz Piper",
-              "pl": "Głos Piper",
-              "uk": "Голос Piper",
-              "zh-cn": "Piper 语音"
+              "en": "Adapter voice",
+              "de": "Adapterstimme",
+              "ru": "Голос из адаптера",
+              "pt": "Voz no adaptador",
+              "nl": "Adapterstem",
+              "fr": "Voix sur l’adaptateur",
+              "it": "Voce nell’adattatore",
+              "es": "Voz en el adaptador",
+              "pl": "Głos w adapterze",
+              "uk": "Голос з адаптера",
+              "zh-cn": "适配器的声音"
             },
             "hidden": "!data.speechEnabled || data.speechEngine !== 'server'",
             "command": "piperVoices",

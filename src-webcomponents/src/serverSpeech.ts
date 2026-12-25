@@ -20,9 +20,9 @@ export class ServerSpeechOutput {
             const answer = await socket.sendTo<SynthesisAnswer>(instance, 'synthesize', { text, ...(voice ? { voice } : {}) });
             if (generation !== this.generation) return 'cancelled';
             if (answer?.error) throw new Error(answer.error);
-            if (!answer?.audio || answer.mimeType !== 'audio/wav') throw new Error('Piper returned no WAV audio');
+            if (!answer?.audio || answer.mimeType !== 'audio/wav') throw new Error('The adapter returned no WAV audio');
             const bytes = Uint8Array.from(atob(answer.audio), char => char.charCodeAt(0));
-            if (!bytes.length || bytes.length > 8 * 1024 * 1024) throw new Error('Piper WAV size is invalid');
+            if (!bytes.length || bytes.length > 8 * 1024 * 1024) throw new Error('The WAV size is invalid');
             this.url = URL.createObjectURL(new Blob([bytes.buffer as ArrayBuffer], { type: 'audio/wav' }));
             const audio = new Audio(this.url);
             this.audio = audio;

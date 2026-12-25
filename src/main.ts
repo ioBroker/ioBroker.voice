@@ -23,6 +23,7 @@ import { LiveSessions } from './lib/liveSessions';
 import { moveOldDir, OLD_ADAPTER_NAME, UPLOAD_FOLDERS } from './lib/migration';
 import { checkModel, downloadModel, MODEL, modelOf, modelSize, verifyModel, type KnownModel } from './lib/modelFiles';
 import { CUSTOM_VOICE_NAME, PiperTts } from './lib/piperTts';
+import { DEFAULT_STEPS, isSupertonicVoice, MAX_STEPS, MIN_STEPS, SupertonicTts } from './lib/supertonicTts';
 import { directAdminHost, isSecureContextUrl, selectLanAddress } from './lib/network';
 import type { JobResult } from './lib/scheduler';
 import { adapterTimers } from './lib/timers';
@@ -83,6 +84,7 @@ export class VoiceAdapter extends Adapter {
     /** Live test of admin over sendTo; works without the server, e.g. while its port is used */
     private live: LiveSessions | null = null;
     private piper: PiperTts | null = null;
+    private supertonic: SupertonicTts | null = null;
     private abort = new AbortController();
 
     private systemLanguage = 'en';
@@ -156,6 +158,17 @@ export class VoiceAdapter extends Adapter {
         );
         await this.copyOldUploads();
         this.piper = new PiperTts(this.instanceDataDir(), this.log, name => this.readUploadedPiperVoice(name));
+        this.supertonic = new SupertonicTts({
+            modelDir: join(modelRoot, 'supertonic-3'),
+            baseUrl: cfg.downloadUrl || 'https://huggingface.co',
+            autoDownload: cfg.autoDownload !== false,
+            threads: Math.round(num(cfg.threads, 0, 0, 64)),
+            memoryCheck: cfg.memoryCheck !== false,
+            unloadAfterMs: num(cfg.unloadAfter, 0, 0, 7 * 24 * 60) * 60_000,
+            language: this.systemLanguage,
+            steps: Math.round(num(cfg.supertonicSteps, DEFAULT_STEPS, MIN_STEPS, MAX_STEPS)),
+            log: this.log,
+        });
         const maxAudioSeconds = Math.round(num(cfg.maxAudioSeconds, 300, 5, 3600));
 
         this.engine = new Engine({
@@ -189,6 +202,16 @@ export class VoiceAdapter extends Adapter {
 
         await this.startServer();
         await this.prepareModel();
+        if (isSupertonicVoice(cfg.ttsVoice)) {
+            // Load the default voice now, so the first answer is spoken without a delay
+            try {
+                await this.supertonic.prepare();
+            } catch (e) {
+                if (!this.abort.signal.aborted) {
+                    this.log.warn(`Speech synthesis: ${e.message}`);
+                }
+            }
+        }
     }
 
     // ---------------------------------------------------------------- server
@@ -612,6 +635,7 @@ export class VoiceAdapter extends Adapter {
                               ]
                             : []),
                         ...(this.piper?.listVoices() || []),
+                        ...((await this.supertonic?.listVoices()) || []),
                         ...(await this.uploadedPiperVoiceNames()).map(name => ({
                             value: `custom:${name}`,
                             label: `Uploaded: ${name}`,
@@ -625,19 +649,27 @@ export class VoiceAdapter extends Adapter {
                     break;
                 case 'downloadPiperVoice': {
                     const id = (obj.message as { voice?: unknown } | undefined)?.voice;
-                    if (typeof id !== 'string' || !this.piper) {
-                        throw new Error('Unknown Piper voice');
+                    if (typeof id !== 'string' || !this.piper || !this.supertonic) {
+                        throw new Error('Unknown voice');
                     }
-                    await this.piper.downloadVoice(id);
-                    response = { result: `Piper voice ${id} is ready` };
+                    // All voices of Supertonic are in one model
+                    const supertonic: boolean = isSupertonicVoice(id);
+                    await (supertonic ? this.supertonic.download() : this.piper.downloadVoice(id));
+                    response = { result: supertonic ? 'Supertonic 3 is ready' : `Piper voice ${id} is ready` };
                     break;
                 }
-                case 'synthesize':
-                    if (!this.piper) {
-                        throw new Error('Piper is not ready');
+                case 'synthesize': {
+                    if (!this.piper || !this.supertonic) {
+                        throw new Error('The speech synthesis is not ready');
                     }
-                    response = await this.piper.synthesize(obj.message, this.config.ttsVoice || 'de_DE-thorsten-low');
+                    const defaultVoice = this.config.ttsVoice || 'de_DE-thorsten-low';
+                    const voice = (obj.message as { voice?: unknown } | undefined)?.voice ?? defaultVoice;
+                    response = await (isSupertonicVoice(voice) ? this.supertonic : this.piper).synthesize(
+                        obj.message,
+                        defaultVoice,
+                    );
                     break;
+                }
                 case 'status':
                     // message = { href } with the address of admin in the browser (admin with `_href`)
                     response = await this.statusHtml((obj.message as { href?: unknown } | null)?.href, obj.from);
@@ -892,6 +924,7 @@ export class VoiceAdapter extends Adapter {
         try {
             this.abort.abort();
             this.piper?.close();
+            this.supertonic?.close();
             this.live?.closeAll();
             this.transcriber?.scheduler.cancelAll(new Error('The adapter stops'));
             await this.server?.stop();

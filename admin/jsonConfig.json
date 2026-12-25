@@ -524,7 +524,7 @@
         },
         "_tts": {
             "type": "panel",
-            "label": "Speech synthesis (Piper)",
+            "label": "Speech synthesis",
             "items": {
                 "_ttsInfo": {
                     "type": "staticText",
@@ -539,7 +539,7 @@
                     "type": "selectSendTo",
                     "command": "piperVoices",
                     "noTranslation": true,
-                    "label": "Default Piper voice",
+                    "label": "Default voice",
                     "newLine": true,
                     "xs": 12,
                     "sm": 8,
@@ -559,6 +559,55 @@
                     "md": 3,
                     "lg": 3,
                     "xl": 3
+                },
+                "_supertonicInfo": {
+                    "type": "staticText",
+                    "text": "Supertonic 3 sounds more natural than Piper and speaks 31 languages with each of its ten voices, among them German, English and Russian. It needs about 450 MB of memory and a fast CPU: a Raspberry Pi 5 is the minimum. The model (139 MB) is downloaded once. Its license (OpenRAIL-M) forbids some uses, for example imitating a person without consent.",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "supertonicSteps": {
+                    "type": "number",
+                    "min": 2,
+                    "max": 16,
+                    "step": 1,
+                    "label": "Quality steps of Supertonic",
+                    "help": "More steps sound cleaner and take longer. Default: 5",
+                    "hidden": "!data.ttsVoice || !data.ttsVoice.startsWith('supertonic:')",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "lg": 3,
+                    "xl": 3
+                },
+                "_headerTtsTest": {
+                    "type": "header",
+                    "text": "Try the voice",
+                    "size": 3,
+                    "hidden": "!_alive",
+                    "newLine": true
+                },
+                "_ttsTest": {
+                    "type": "custom",
+                    "webComponent": "webcomponents/voice-tts.json",
+                    "settings": {
+                        "instance": "voice.${_instance}",
+                        "voice": "${data.ttsVoice}",
+                        "steps": "${data.supertonicSteps}"
+                    },
+                    "height": 250,
+                    "hidden": "!_alive",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 9,
+                    "xl": 8
                 },
                 "_ttsUploadInfo": {
                     "type": "staticText",
