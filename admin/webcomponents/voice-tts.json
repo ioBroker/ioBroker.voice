@@ -1,0 +1,57 @@
+{
+    "$schema": "https://raw.githubusercontent.com/ioBroker/web-components/main/schemas/manifest.json",
+    "manifestVersion": 1,
+    "tag": "voice-tts",
+    "name": {
+        "en": "Test of the speech synthesis",
+        "de": "Test der Sprachausgabe"
+    },
+    "description": {
+        "en": "Speaks a text with a voice of ioBroker.voice in the browser and shows how long the computing took.",
+        "de": "Spricht einen Text mit einer Stimme von ioBroker.voice im Browser und zeigt, wie lange die Berechnung gedauert hat."
+    },
+    "module": "voice-tts.js",
+    "size": {
+        "width": 800,
+        "height": 250
+    },
+    "settings": {
+        "type": "panel",
+        "items": {
+            "instance": {
+                "type": "instance",
+                "adapter": "voice",
+                "label": {
+                    "en": "Instance",
+                    "de": "Instanz"
+                },
+                "help": {
+                    "en": "Empty: the instance whose settings are open",
+                    "de": "Leer: die Instanz, deren Einstellungen offen sind"
+                }
+            },
+            "voice": {
+                "type": "text",
+                "label": {
+                    "en": "Voice",
+                    "de": "Stimme"
+                },
+                "help": {
+                    "en": "Empty: the default voice of the instance",
+                    "de": "Leer: die Standardstimme der Instanz"
+                }
+            },
+            "steps": {
+                "type": "text",
+                "label": {
+                    "en": "Quality steps of Supertonic",
+                    "de": "Qualitätsschritte von Supertonic"
+                },
+                "help": {
+                    "en": "Empty: the setting of the instance",
+                    "de": "Leer: die Einstellung der Instanz"
+                }
+            }
+        }
+    }
+}

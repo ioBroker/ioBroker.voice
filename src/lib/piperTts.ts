@@ -11,8 +11,8 @@ export const PIPER_RELEASE = '2023.11.14-2';
 export const PIPER_VOICE_REVISION = 'e9ab671f2a0e50a701b34361136ba3e6a3a9eb0c';
 const BINARY_BASE = `https://github.com/rhasspy/piper/releases/download/${PIPER_RELEASE}`;
 const VOICE_BASE = `https://huggingface.co/rhasspy/piper-voices/resolve/${PIPER_VOICE_REVISION}`;
-const MAX_WAV_BYTES = 8 * 1024 * 1024;
-const MAX_TEXT_LENGTH = 1000;
+export const MAX_WAV_BYTES = 8 * 1024 * 1024;
+export const MAX_TEXT_LENGTH = 1000;
 export const CUSTOM_VOICE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
 export function validateUploadedVoice(model: Buffer, config: Buffer): void {
     if (

@@ -2,7 +2,7 @@
 
 # ioBroker.voice
 
-Lokale Offline-Sprachsteuerung für ioBroker: Spracherkennung mit [NVIDIA Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) oder [NVIDIA Canary 1B v2](https://huggingface.co/nvidia/canary-1b-v2), Sprachausgabe mit [Piper](https://github.com/rhasspy/piper) und ein Wakeword-Mikrofon für VIS-2. Alles läuft auf der CPU des ioBroker-Hosts. Es braucht weder Cloud noch Grafikkarte noch Docker.
+Lokale Offline-Sprachsteuerung für ioBroker: Spracherkennung mit [NVIDIA Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) oder [NVIDIA Canary 1B v2](https://huggingface.co/nvidia/canary-1b-v2), Sprachausgabe mit [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) oder [Piper](https://github.com/rhasspy/piper) und ein Wakeword-Mikrofon für VIS-2. Alles läuft auf der CPU des ioBroker-Hosts. Es braucht weder Cloud noch Grafikkarte noch Docker.
 
 Bis Version 0.1.x hieß dieser Adapter **ai-parakeet**, siehe [Umstieg von ai-parakeet](#umstieg-von-ai-parakeet).
 
@@ -11,7 +11,7 @@ Bis Version 0.1.x hieß dieser Adapter **ai-parakeet**, siehe [Umstieg von ai-pa
 - **sendTo** für Skripte, z. B. um Sprachnachrichten zu transkribieren
 - **Live-Test** des Mikrofons in den Instanz-Einstellungen und eine **Testseite** mit Live-Erkennung im Browser
 - **Korrekturwörterbuch** für Wörter, die das Modell nicht kennt
-- **Sprachausgabe** mit Piper und ein **Wakeword-Mikrofon** für VIS-2, das den Text an smart-text2command oder ioBroker.assistant schicken kann (Details in der [englischen Beschreibung](../../README.md))
+- **Sprachausgabe** mit Supertonic 3 (zehn Stimmen, jede spricht 31 Sprachen) oder Piper und ein **Wakeword-Mikrofon** für VIS-2, das den Text an smart-text2command oder ioBroker.assistant schicken kann (Details in der [englischen Beschreibung](../../README.md))
 
 ## Umstieg von ai-parakeet
 

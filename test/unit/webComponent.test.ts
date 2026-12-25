@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { SUPERTONIC_LANGUAGES } from '../../src/lib/supertonicText';
 
 const ROOT = join(__dirname, '..', '..');
 const DIR = join(ROOT, 'admin', 'webcomponents');
@@ -34,6 +35,36 @@ describe('web component of the live test', () => {
                 readFileSync(join(ROOT, 'public', file), 'utf8'),
                 `admin/webcomponents/${file} differs from public/${file}`,
             );
+        }
+    });
+});
+
+describe('web component of the speech synthesis test', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const manifest: any = JSON.parse(readFileSync(join(DIR, 'voice-tts.json'), 'utf8'));
+    const module = readFileSync(join(DIR, manifest.module), 'utf8');
+
+    it('defines its tag and is used with the values of the form', () => {
+        assert.ok(module.includes(`customElements.define('${manifest.tag}'`), 'the module defines the tag');
+        const config = JSON.parse(readFileSync(join(ROOT, 'admin', 'jsonConfig.json'), 'utf8'));
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const tab: any = Object.values(config.items).find((item: any) => item.items?._ttsTest);
+        const item = tab.items._ttsTest;
+        assert.equal(item.webComponent, 'webcomponents/voice-tts.json');
+        assert.deepEqual(Object.keys(item.settings).sort(), Object.keys(manifest.settings.items).sort());
+        for (const name of ['ttsVoice', 'supertonicSteps']) {
+            assert.ok(tab.items[name], name);
+            assert.ok(Object.values(item.settings).includes(`\${data.${name}}`), name);
+        }
+    });
+
+    it('offers the languages of Supertonic 3 and has all texts in its languages', () => {
+        const languages = /const LANGUAGES =\s*'([^']+)'/.exec(module)?.[1].split(' ') || [];
+        assert.deepEqual(languages.sort(), [...SUPERTONIC_LANGUAGES].sort());
+        const texts = /const TEXTS = (\{[\s\S]*?\n\});/.exec(module)?.[1];
+        const all = new Function(`return ${texts}`)() as Record<string, Record<string, string>>;
+        for (const language of Object.keys(all)) {
+            assert.deepEqual(Object.keys(all[language]), Object.keys(all.en), language);
         }
     });
 });
