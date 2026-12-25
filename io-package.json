@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "voice",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "news": {
+      "0.3.0": {
+        "en": "Speech synthesis with Supertonic 3: ten voices that speak 31 languages each and sound more natural than Piper (`synthesize` with `voice: 'supertonic:F1'` and `language`)\nThe tab \"Speech synthesis\" of the settings can speak a text in the browser, with the voice and the quality steps of the form",
+        "de": "Sprachausgabe mit Supertonic 3: zehn Stimmen, die je 31 Sprachen sprechen und natürlicher klingen als Piper (`synthesize` + `voice: 'supertonic:F1'`, `language`)\nDer Reiter „Sprachausgabe“ der Einstellungen kann einen Text im Browser vorlesen, mit der Stimme und den Qualitätsschritten aus dem Formular",
+        "ru": "Синтез речи с Supertonic 3: десять голосов, каждый говорит на 31 языке и звучит естественнее, чем Piper (`synthesize` + `voice: 'supertonic:F1'`, `language`)\nНа вкладке «Синтез речи» в настройках можно прослушать текст в браузере с голосом и числом шагов качества из формы",
+        "pt": "Síntese de voz com Supertonic 3: dez vozes que falam 31 idiomas cada e soam mais naturais que Piper (`synthesize` + `voice: 'supertonic:F1'`, `language`)\nO separador \"Síntese de voz\" das configurações pode ler um texto no navegador, com a voz e os passos de qualidade do formulário",
+        "nl": "Spraaksynthese met Supertonic 3: tien stemmen die elk 31 talen spreken en natuurlijker klinken dan Piper (`synthesize` + `voice: 'supertonic:F1'`, `language`)\nHet tabblad \"Spraaksynthese\" van de instellingen kan een tekst in de browser uitspreken, met de stem en de kwaliteitsstappen van het formulier",
+        "fr": "Synthèse vocale avec Supertonic 3 : dix voix qui parlent chacune 31 langues et sonnent plus naturelles que Piper (`synthesize` + `voice: 'supertonic:F1'`, `language`)\nL'onglet « Synthèse vocale » des paramètres peut lire un texte dans le navigateur, avec la voix et les étapes de qualité du formulaire",
+        "it": "Sintesi vocale con Supertonic 3: dieci voci che parlano 31 lingue ciascuna e suonano più naturali di Piper (`synthesize` + `voice: 'supertonic:F1'`, `language`)\nLa scheda \"Sintesi vocale\" delle impostazioni può leggere un testo nel browser, con la voce e i passi di qualità del modulo",
+        "es": "Síntesis de voz con Supertonic 3: diez voces que hablan 31 idiomas cada una y suenan más naturales que Piper (`synthesize` + `voice: 'supertonic:F1'`, `language`)\nLa pestaña \"Síntesis de voz\" de los ajustes puede leer un texto en el navegador, con la voz y los pasos de calidad del formulario",
+        "pl": "Synteza mowy z Supertonic 3: dziesięć głosów, z których każdy mówi w 31 językach i brzmi naturalniej niż Piper (`synthesize` + `voice: 'supertonic:F1'`, `language`)\nZakładka „Synteza mowy” w ustawieniach może odczytać tekst w przeglądarce, z głosem i liczbą kroków jakości z formularza",
+        "uk": "Синтез мовлення з Supertonic 3: десять голосів, кожен говорить 31 мовою і звучить природніше, ніж Piper (`synthesize` + `voice: 'supertonic:F1'`, `language`)\nНа вкладці «Синтез мовлення» в налаштуваннях можна прослухати текст у браузері з голосом і кількістю кроків якості з форми",
+        "zh-cn": "使用 Supertonic 3 进行语音合成：十种声音，每种都能说 31 种语言，听起来比 Piper 更自然 (`synthesize` + `voice: 'supertonic:F1'`, `language`)\n设置中的“语音合成”选项卡可以在浏览器中朗读文本，使用表单中的声音和质量步数"
+      },
       "0.2.0": {
         "en": "A second speech recognition model, NVIDIA Canary 1B v2 (setting \"Speech recognition model\"): it is told the language of the speech (`language` of `sendTo`, of the OpenAI API, of `start` of the live test and of `hello` of the WebSocket; ioBroker.assistant sends the language of the wake word), so accented speech stays in its language instead of turning into English or Cyrillic words; about twice the time of Parakeet",
         "de": "Ein zweites Spracherkennungsmodell, NVIDIA Canary 1B v2 (Einstellung „Spracherkennungsmodell“): Es wird die Sprache der Rede mitgeteilt (`sendTo`, der OpenAI-API, `start` des Livetests und `Hallo` des WebSockets; ioBroker.Assistant sendet die Sprache des Weckworts), sodass akzentuierte Sprache in ihrer Sprache bleibt und nicht ins Englische oder Kyrillisch; etwa doppelt so oft wie Sittich",

@@ -302,7 +302,7 @@ Microphone access requires HTTPS or localhost and browser permission. Automatic 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.3.0 (2026-12-25)
 
 - (@GermanBluefox) Speech synthesis with Supertonic 3: ten voices that speak 31 languages each and sound more natural than Piper (`synthesize` with `voice: 'supertonic:F1'` and `language`)
 - (@GermanBluefox) The tab "Speech synthesis" of the settings can speak a text in the browser, with the voice and the quality steps of the form
@@ -324,17 +324,6 @@ Microphone access requires HTTPS or localhost and browser permission. Automatic 
 
 - (@GermanBluefox) The wake word widget can send recognized text to ioBroker.assistant (`ask`) as an alternative to smart-text2command
 - (@GermanBluefox) Removed the npm workspace, so the release script works again
-
-### 0.1.5 (2026-11-16)
-
-- A "wakeword" widget has been added as a web component capable of communicating with "smart-text2command." It is designed to be extensible for communication with the assistant adapter or other adapters.
-- An ioBroker "wakeword" function with improved detection performance has been integrated.
-- A chat display has been added.
-- Speech synthesis for audio output via the browser has been implemented.
-- An option to select the voice used for speech synthesis has been added.
-- "Piper TTS" has been integrated on the server side; audio data can be requested using the "sendTo" command.
-- Speech synthesis options (browser/server) have been added for clients that do not support native speech synthesis.
-- (GermanBluefox) Removed the prepublishOnly script and added CHANGELOG_OLD.md and the dependabot automerge workflow (#5)
 
 ## License
 
