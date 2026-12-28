@@ -11,6 +11,7 @@ import {
     downloadModel,
     MODEL,
     MODEL_MEMORY_MB,
+    TINYASR,
     modelOf,
     modelSize,
     verifyModel,
@@ -136,12 +137,13 @@ describe('model files', () => {
 });
 
 describe('model choice', () => {
-    it('takes Canary only when it is set, anything else is Parakeet', () => {
+    it('takes the model that is set, anything else is TinyASR', () => {
         assert.equal(modelOf('canary-1b-v2'), CANARY);
         assert.equal(modelOf('parakeet-tdt-0.6b-v3'), MODEL);
-        assert.equal(modelOf(''), MODEL);
-        assert.equal(modelOf(undefined), MODEL);
-        assert.equal(modelOf('whisper'), MODEL);
+        assert.equal(modelOf('tinyasr'), TINYASR);
+        assert.equal(modelOf(''), TINYASR);
+        assert.equal(modelOf(undefined), TINYASR);
+        assert.equal(modelOf('whisper'), TINYASR);
     });
 
     it('knows size, files and memory of Canary', () => {

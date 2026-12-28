@@ -16,6 +16,8 @@ export interface TranscriberOptions {
     useHints: boolean;
     /** Returns an error text while the model cannot be used (e.g. it is being downloaded) */
     unavailable: () => string | undefined;
+    /** Makes the model usable for the language of a request (TinyASR has one per group of languages) or rejects */
+    prepare?: (language?: string) => Promise<void>;
     /** Called for every final result */
     onResult?: (result: JobResult) => void;
     onQueue?: (queued: number, busy: boolean) => void;
@@ -24,7 +26,7 @@ export interface TranscriberOptions {
 export interface TranscribeOptions {
     prompt?: string;
     segments?: boolean;
-    /** Language of the speech (ISO 639-1); only a model that takes it uses it (Canary) */
+    /** Language of the speech (ISO 639-1); only a model that takes it uses it (TinyASR, Canary) */
     language?: string;
     /** Gets the owner of the job, to cancel it when the client goes away */
     register?: (owner: Owner) => void;
@@ -61,6 +63,7 @@ export class Transcriber {
         if (reason) {
             throw new RequestError(reason, 503, 'model_not_ready');
         }
+        await this.options.prepare?.(job.language);
         let result: EngineResult;
         try {
             result = await this.options.engine.transcribe(job.pcm, !!job.segments, job.language);

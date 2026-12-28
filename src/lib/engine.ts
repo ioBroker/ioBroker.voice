@@ -30,7 +30,7 @@ export interface EngineOptions {
     modelDir: string;
     /** The model in `modelDir`; default Parakeet */
     model?: ModelId;
-    /** Language of a request without one, for a model that must be told it (Canary): the system language */
+    /** Language of a request without one, for a model that must be told it (TinyASR, Canary): the system language */
     language?: string;
     /** 0 = automatic */
     threads: number;

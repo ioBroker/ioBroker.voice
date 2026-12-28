@@ -322,7 +322,7 @@ export class ApiServer {
             const result: JobResult = await this.options.transcriber.transcribeFile(file, {
                 prompt: fields.get('prompt'),
                 segments: needsSegments(format),
-                // OpenAI field: Canary is told the language, Parakeet decides itself
+                // OpenAI field: TinyASR and Canary are told the language, Parakeet decides itself
                 language: speechLanguage(fields.get('language')),
                 register: registered => (owner = registered),
             });

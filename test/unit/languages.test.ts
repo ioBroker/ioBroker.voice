@@ -16,8 +16,14 @@ describe('speechLanguage', () => {
     });
 
     it('ignores anything else, so no other special token gets into the prompt of Canary', () => {
-        for (const value of ['', 'zh-cn', 'ja', 'endoftext', 'nopnc', 'emo:undefined', '<|de|>', 42, null, undefined]) {
+        for (const value of ['', 'ja', 'endoftext', 'nopnc', 'emo:undefined', '<|de|>', 42, null, undefined]) {
             assert.equal(speechLanguage(value), undefined, String(value));
         }
+    });
+
+    it('limits the languages to the ones of a model', () => {
+        assert.equal(speechLanguage('zh-cn'), 'zh');
+        assert.equal(speechLanguage('zh-cn', SPEECH_LANGUAGES), undefined);
+        assert.equal(speechLanguage('de', SPEECH_LANGUAGES), 'de');
     });
 });
