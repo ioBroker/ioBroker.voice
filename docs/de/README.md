@@ -69,6 +69,18 @@ Canary wird in das Unterverzeichnis `canary-1b-v2` des Modellverzeichnisses gela
 
 Ohne Internetzugang `encoder-model.int8.onnx`, `decoder-model.int8.onnx` und `vocab.txt` von [istupakov/canary-1b-v2-onnx](https://huggingface.co/istupakov/canary-1b-v2-onnx/tree/5ebc1520cef7b6b318b3526ad17adbfe00bc1bfc) herunterladen und in das Unterverzeichnis `canary-1b-v2` des Modellverzeichnisses kopieren.
 
+### Modell pro Sprache
+
+Die Tabelle **Modell pro Sprache** gibt einer Sprache ein anderes Modell als das Hauptmodell, zum Beispiel `de` → TinyASR, während Canary alles andere erkennt. Sie ist anfangs leer, dann erkennt das Hauptmodell alle Sprachen.
+
+- Es zählt die Sprache der Anfrage, sonst die des Systems. Sie wird nie aus dem Audio erraten, auch nicht mit Parakeet als Hauptmodell: Mit der Zeile `de` → TinyASR auf einem deutschen System geht jede Anfrage ohne Sprache an TinyASR.
+- Das gilt für `sendTo('transcribe')`, die OpenAI-kompatible API und die Live-Erkennung. Die Antwort von `sendTo('transcribe')` nennt in `model` das verwendete Modell.
+- Jedes Modell der Tabelle wird neben dem Hauptmodell in einem eigenen Prozess geladen und braucht eigenen Speicher. Während ein Modell heruntergeladen wird oder ausfällt, funktionieren die anderen Sprachen weiter; auf ein anderes Modell wird nicht ausgewichen.
+- Der Status im Reiter **Server** zeigt für jedes zusätzliche Modell eine Zeile. Die Datenpunkte `info.*` zeigen das Hauptmodell.
+- Die Testseite bietet auch die Sprachen der Tabelle an. Ist Parakeet das Hauptmodell, gibt es dort außerdem **wird automatisch erkannt**, außer die Systemsprache hat eine Zeile.
+
+Die Modelle von TinyASR für die Sprachen der Tabelle werden beim Start geladen, nicht erst mit der ersten Anfrage. Kann ein Modell die Sprache seiner Zeile nicht, wird die Zeile ignoriert; das steht im Log.
+
 ## Voraussetzungen
 
 - 64-Bit Linux, Windows oder macOS (x64 oder arm64), Node.js 22 oder neuer
@@ -105,7 +117,7 @@ Content-Type: multipart/form-data
 file=<Audiodatei>
 response_format=json | text | verbose_json | srt | vtt   (optional, Standard json)
 prompt=<Namen, durch Kommas getrennt>                     (optional)
-language=<de, en, ru, ...>                                (optional, für Canary; Parakeet erkennt die Sprache selbst)
+language=<de, en, ru, ...>                                (optional; wählt das Modell, für TinyASR und Canary)
 model=<wird ignoriert>
 ```
 
@@ -144,7 +156,7 @@ sendTo('voice.0', 'transcribe', { audio: fs.readFileSync('/tmp/a.wav'), prompt: 
 sendTo('voice.0', 'transcribe', { pcm: buffer, sampleRate: 16000 }, console.log);
 ```
 
-Die Antwort enthält `text` (mit Korrekturen), `rawText` (wie vom Modell erkannt), `audioSeconds`, `inferenceMs` und `queueMs`. Mit `segments: true` zusätzlich die Sätze mit Start- und Endzeit. `language: 'de'` teilt [Canary](#modell-der-spracherkennung) die Sprache mit; Parakeet ignoriert es.
+Die Antwort enthält `text` (mit Korrekturen), `rawText` (wie vom Modell erkannt), `model` (das Modell, das erkannt hat), `audioSeconds`, `inferenceMs` und `queueMs`. Mit `segments: true` zusätzlich die Sätze mit Start- und Endzeit. `language: 'de'` wählt das [Modell der Sprache](#modell-pro-sprache) und teilt TinyASR und Canary die Sprache mit; Parakeet ignoriert es.
 
 `sendTo('voice.0', 'getEndpoint', {}, console.log)` liefert die Adresse der API.
 
@@ -157,13 +169,13 @@ Der Tab ist eine Web-Komponente von [`@iobroker/web-components`](https://github.
 Der Live-Test schickt 16-Bit-Audio in Nachrichten von etwa 0,2 s (etwa 32 KB/s) und bekommt mit jeder Antwort die neuen Ergebnisse:
 
 ```js
-sendTo('voice.0', 'live', { action: 'start', language: 'de' });   // → { id, sampleRate, corrections }; language für TinyASR und Canary, optional
+sendTo('voice.0', 'live', { action: 'start', language: 'de' });   // → { id, sampleRate, corrections }; language ist optional
 sendTo('voice.0', 'live', { action: 'audio', id, seq: 1, pcm });  // pcm: 16 kHz mono 16 Bit LE als base64 → { events }
 sendTo('voice.0', 'live', { action: 'stop', id, seq: 2 });        // → { events }
 sendTo('voice.0', 'live', { action: 'poll', id });                // → { events }, bis ein Ereignis "done" oder "error" kommt
 ```
 
-`{ action: 'info' }` liefert die Sprachen (`languages`), die man dem Modell nennen kann (`default` und `list`, `null` bei Parakeet). Während das Modell der Sprache heruntergeladen wird, liefert `start` einen `error` und den Fortschritt in Prozent als `preparing`: dann erneut fragen.
+`{ action: 'info' }` liefert die Sprachen (`languages`), die man dem Modell nennen kann (`default` und `list`; ohne `default` wird die Sprache einer Anfrage ohne Angabe erkannt; `null`, wenn keinem Modell die Sprache genannt wird). Während das Modell der Sprache heruntergeladen wird, liefert `start` einen `error` und den Fortschritt in Prozent als `preparing`: dann erneut fragen.
 
 Eine Sitzung ohne Nachricht für 15 s wird verworfen.
 

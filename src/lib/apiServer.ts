@@ -43,6 +43,8 @@ export interface ApiServerOptions {
     transcriber: Transcriber;
     /** Id of the model, for /v1/models and verbose_json (e.g. parakeet-tdt-0.6b-v3) */
     modelId: string;
+    /** Ids of all models, if some languages have another one. Default: only `modelId` */
+    modelIds?: string[];
     /** The languages a model can be told, for the test page; undefined if it detects the language itself */
     languages?: ExpectedLanguages;
     /** Status for /health */
@@ -265,14 +267,12 @@ export class ApiServer {
             if (path === '/v1/models' && request.method === 'GET') {
                 sendJson(response, 200, {
                     object: 'list',
-                    data: [
-                        {
-                            id: this.options.modelId,
-                            object: 'model',
-                            created: 0,
-                            owned_by: this.options.modelId === TINYASR.id ? 'telegram' : 'nvidia',
-                        },
-                    ],
+                    data: (this.options.modelIds ?? [this.options.modelId]).map(id => ({
+                        id,
+                        object: 'model',
+                        created: 0,
+                        owned_by: id === TINYASR.id ? 'telegram' : 'nvidia',
+                    })),
                 });
                 return;
             }
@@ -347,7 +347,7 @@ export class ApiServer {
             const result: JobResult = await this.options.transcriber.transcribeFile(file, {
                 prompt: fields.get('prompt'),
                 segments: needsSegments(format),
-                // OpenAI field: TinyASR and Canary are told the language, Parakeet decides itself
+                // OpenAI field: it selects the model, and TinyASR and Canary are told it
                 language: speechLanguage(fields.get('language')),
                 register: registered => (owner = registered),
             });

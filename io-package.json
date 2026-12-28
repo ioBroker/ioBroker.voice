@@ -228,6 +228,7 @@
     "certChained": "",
     "testPage": true,
     "model": "tinyasr",
+    "languageModels": [],
     "modelDir": "",
     "autoDownload": true,
     "downloadUrl": "https://huggingface.co",

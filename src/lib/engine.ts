@@ -70,6 +70,10 @@ export class Engine {
         this.threads = options.threads > 0 ? options.threads : autoThreads();
     }
 
+    private get modelId(): ModelId {
+        return this.options.model ?? MODEL.id;
+    }
+
     public get error(): string {
         return this.lastError;
     }
@@ -108,7 +112,7 @@ export class Engine {
         const { log } = this.options;
         if (this.options.memoryCheck) {
             const free = Math.round(freemem() / 1024 / 1024);
-            const required = MODEL_MEMORY_MB[this.options.model ?? MODEL.id];
+            const required = MODEL_MEMORY_MB[this.modelId];
             if (free < required) {
                 const message = `Only ${free} MB of memory are free, the model needs about ${required} MB. Free memory or disable the memory check in the instance settings.`;
                 this.lastFailure = Date.now();
@@ -118,7 +122,7 @@ export class Engine {
         }
         this.stopping = false;
         this.setState('loading');
-        log.info(`Loading the model with ${this.threads} CPU thread(s) from ${this.options.modelDir}`);
+        log.info(`Loading the model ${this.modelId} with ${this.threads} CPU thread(s) from ${this.options.modelDir}`);
         const child = fork(this.options.script || join(__dirname, '..', 'inference.js'), [], {
             serialization: 'advanced',
             stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
@@ -170,7 +174,7 @@ export class Engine {
             child.on('message', (message: InferenceResponse) => {
                 if (message.type === 'ready') {
                     this.loadMs = message.loadMs;
-                    log.info(`Model loaded in ${(message.loadMs / 1000).toFixed(1)} s`);
+                    log.info(`Model ${this.modelId} loaded in ${(message.loadMs / 1000).toFixed(1)} s`);
                     finish();
                 } else if (message.type === 'fatal') {
                     finish(new Error(`Cannot load the model: ${message.message}`));
@@ -185,6 +189,7 @@ export class Engine {
                     if (message.type === 'error') {
                         job.reject(new Error(message.message));
                     } else {
+                        log.debug(`${this.modelId}: recognized in ${Math.round(message.inferenceMs)} ms`);
                         job.resolve({
                             text: message.text,
                             segments: message.segments,

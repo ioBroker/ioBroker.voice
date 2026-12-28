@@ -109,6 +109,11 @@ export function modelOf(id: unknown): KnownModel {
     return [MODEL, CANARY].find(model => model.id === id) ?? TINYASR;
 }
 
+/** @param id a value of the settings */
+export function isModelId(id: unknown): id is ModelId {
+    return [MODEL, CANARY, TINYASR].some(model => model.id === id);
+}
+
 /** @param model the model */
 export function modelSize(model: ModelSpec): number {
     return model.files.reduce((sum, file) => sum + file.size, 0);

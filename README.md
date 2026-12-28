@@ -76,6 +76,18 @@ Canary is downloaded into the subdirectory `canary-1b-v2` of the model directory
 
 Without internet access, download `encoder-model.int8.onnx`, `decoder-model.int8.onnx` and `vocab.txt` from [istupakov/canary-1b-v2-onnx](https://huggingface.co/istupakov/canary-1b-v2-onnx/tree/5ebc1520cef7b6b318b3526ad17adbfe00bc1bfc) into the subdirectory `canary-1b-v2` of the model directory.
 
+### Model per language
+
+The table **Model per language** gives a language another model than the main one, for example `de` → TinyASR while Canary recognises everything else. It is empty by default, then the main model recognises all languages.
+
+- The language is the one of the request, otherwise the one of the system. It is never guessed from the audio, also not if the main model is Parakeet: with the row `de` → TinyASR on a German system, every request without a language goes to TinyASR.
+- It applies to `sendTo('transcribe')`, to the OpenAI-compatible API and to the live recognition. The answer of `sendTo('transcribe')` names the model that was used in `model`.
+- The test page offers the languages of the table, too. If the main model is Parakeet, it also offers **detected automatically**, unless the system language has a row.
+- Every model of the table is loaded next to the main one, in a process of its own, and needs its own memory. While one model is being downloaded or fails, the other languages still work; there is no fallback to another model.
+- The status in the tab **Server** shows a row for every additional model. The states `info.*` show the main model.
+
+The models of TinyASR for the languages of the table are downloaded at the start, not with the first request. A model that does not know the language of its row is not used; the log says so.
+
 ## Requirements
 
 - 64-bit Linux, Windows or macOS (x64 or arm64), Node.js 22 or newer
@@ -112,7 +124,7 @@ Content-Type: multipart/form-data
 file=<audio file>
 response_format=json | text | verbose_json | srt | vtt   (optional, default json)
 prompt=<names, separated by commas>                       (optional)
-language=<de, en, ru, ...>                                 (optional, for TinyASR and Canary; Parakeet detects the language)
+language=<de, en, ru, ...>                                 (optional, selects the model; for TinyASR and Canary)
 model=<ignored>
 ```
 
@@ -156,7 +168,7 @@ sendTo(
 sendTo('voice.0', 'transcribe', { pcm: buffer, sampleRate: 16000 }, console.log);
 ```
 
-The answer contains `text` (with corrections), `rawText` (as recognized by the model), `audioSeconds`, `inferenceMs` and `queueMs`. With `segments: true` it also contains the sentences with their start and end times. `language: 'de'` tells [TinyASR and Canary](#speech-recognition-model) the language of the speech; Parakeet ignores it.
+The answer contains `text` (with corrections), `rawText` (as recognized by the model), `model` (the model that recognized it), `audioSeconds`, `inferenceMs` and `queueMs`. With `segments: true` it also contains the sentences with their start and end times. `language: 'de'` selects the [model of the language](#model-per-language) and tells TinyASR and Canary the language of the speech; Parakeet ignores it.
 
 `sendTo('voice.0', 'getEndpoint', {}, console.log)` returns the address of the API.
 
@@ -169,13 +181,13 @@ The tab is a web component of [`@iobroker/web-components`](https://github.com/io
 The live test sends 16-bit audio in messages of about 0.2 s (about 32 KB/s) and gets the new results with every answer:
 
 ```js
-sendTo('voice.0', 'live', { action: 'start', language: 'de' }); // → { id, sampleRate, corrections }; language for TinyASR and Canary, optional
+sendTo('voice.0', 'live', { action: 'start', language: 'de' }); // → { id, sampleRate, corrections }; language is optional
 sendTo('voice.0', 'live', { action: 'audio', id, seq: 1, pcm }); // pcm: 16 kHz mono 16-bit LE as base64 → { events }
 sendTo('voice.0', 'live', { action: 'stop', id, seq: 2 }); // → { events }
 sendTo('voice.0', 'live', { action: 'poll', id }); // → { events }, until an event "done" or "error"
 ```
 
-`{ action: 'info' }` returns the `languages` that the model can be told (`default` and `list`, `null` for Parakeet). While the model of the language is downloaded, `start` returns an `error` and the progress in percent as `preparing`: then ask again.
+`{ action: 'info' }` returns the `languages` that the model can be told (`default` and `list`; without `default` the language of a request without one is detected; `null` if no model is told the language). While the model of the language is downloaded, `start` returns an `error` and the progress in percent as `preparing`: then ask again.
 
 A session without a message for 15 s is dropped.
 
@@ -321,6 +333,10 @@ Microphone access requires HTTPS or localhost and browser permission. Automatic 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (@sadam6752-tech) New table "Model per language": a language can have another speech recognition model than the main one, e.g. German TinyASR and everything else Canary. It is empty by default, then nothing changes
+
 ### 0.4.0 (2026-12-28)
 
 - (@GermanBluefox) A third speech recognition model, TinyASR, is the default of new instances: 32 languages, about 35 MB per language group and about 300 MB of memory. It is told the language of the speech; a request without one is recognised in the language of the system. Existing instances keep their model

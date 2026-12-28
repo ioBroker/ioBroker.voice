@@ -73,5 +73,8 @@
   "TinyASR (small, is told the language)": "TinyASR (petit, reçoit la langue)",
   "Parakeet TDT 0.6B v3 (detects the language)": "Parakeet TDT 0.6B v3 (détecte la langue)",
   "Canary 1B v2 (is told the language)": "Canary 1B v2 (reçoit la langue)",
-  "Try the voice": "Essayer la voix"
+  "Try the voice": "Essayer la voix",
+  "Model per language": "Modèle par langue",
+  "A language can get another model than the one above, for example German: TinyASR. The language is the one of the request, otherwise the one of the system. Every model in this table is loaded in addition and needs its own memory. Without a row nothing changes.": "Une langue peut recevoir un autre modèle que celui ci-dessus, par exemple l'allemand : TinyASR. La langue de la requête compte, sinon celle du système. Chaque modèle de ce tableau est chargé en plus et nécessite sa propre mémoire. Sans ligne, rien ne change.",
+  "Language": "Langue"
 }

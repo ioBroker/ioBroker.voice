@@ -16,31 +16,22 @@ import {
 import { ApiServer } from './lib/apiServer';
 import { pcm16ToFloat, resample, RequestError, sanitize } from './lib/audio';
 import { createCorrector } from './lib/corrections';
-import { Engine, type EngineState } from './lib/engine';
+import type { EngineState } from './lib/engine';
 import { downloadFfmpegStatic, ffmpegStaticPath } from './lib/ffmpegStatic';
 import type { TlsKeys } from './lib/dualProtocol';
 import { translate, type TextId } from './lib/i18n';
 import { speechLanguage } from './lib/languages';
 import { LiveSessions } from './lib/liveSessions';
 import { moveOldDir, OLD_ADAPTER_NAME, UPLOAD_FOLDERS } from './lib/migration';
-import {
-    checkModel,
-    downloadModel,
-    MODEL,
-    modelOf,
-    modelSize,
-    TINYASR,
-    verifyModel,
-    type KnownModel,
-    type ModelSpec,
-} from './lib/modelFiles';
+import { MODEL, modelOf, type ModelId } from './lib/modelFiles';
+import { ModelRouting, type UsedModel } from './lib/modelRouting';
 import { CUSTOM_VOICE_NAME, PiperTts } from './lib/piperTts';
 import { DEFAULT_STEPS, isSupertonicVoice, MAX_STEPS, MIN_STEPS, SupertonicTts } from './lib/supertonicTts';
 import { directAdminHost, isLoopbackHost, isSecureContextUrl, selectLanAddress } from './lib/network';
-import { expectedLanguages } from './lib/modelLanguages';
+import { routedLanguages, type ExpectedLanguages } from './lib/modelLanguages';
 import type { JobResult } from './lib/scheduler';
+import { SpeechModel } from './lib/speechModel';
 import { adapterTimers } from './lib/timers';
-import { LanguagePacks, packDir, packSpec, tinyAsrPack } from './lib/tinyasrPacks';
 import { Transcriber } from './lib/transcriber';
 import type { VoiceConfig } from './types';
 
@@ -92,7 +83,12 @@ function formPath(message: unknown): string | undefined {
 export class VoiceAdapter extends Adapter {
     declare config: VoiceConfig;
 
-    private engine: Engine | null = null;
+    /** The speech recognition models by id; the main one (setting `model`) first */
+    private readonly models = new Map<ModelId, SpeechModel>();
+    private mainModel: SpeechModel | null = null;
+    private routing: ModelRouting | null = null;
+    /** The models are loaded one after the other, so each check of the free memory sees the previous one */
+    private loading: Promise<void> = Promise.resolve();
     private transcriber: Transcriber | null = null;
     private server: ApiServer | null = null;
     /** Live test of admin over sendTo; works without the server, e.g. while its port is used */
@@ -102,18 +98,14 @@ export class VoiceAdapter extends Adapter {
     private abort = new AbortController();
 
     private systemLanguage = 'en';
-    private modelDir = '';
-    /** The model of the settings (`model`): TinyASR or Canary, which are told the language, or Parakeet */
-    private model: KnownModel = TINYASR;
+    /** The server accepts HTTPS, too, although the setting HTTPS is off */
+    private testPageHttps = false;
     /** Data directory of the instance; the old one of ai-parakeet if it could not be moved */
     private dataDir = '';
     private port = DEFAULT_PORT;
-    /** The server accepts HTTPS, too, although the setting HTTPS is off */
-    private testPageHttps = false;
     private serverRunning = false;
-    private modelState: 'checking' | 'downloading' | 'verifying' | 'available' | 'error' = 'checking';
-    private modelError = '';
-    private progress = 0;
+    /** Why the server does not run */
+    private serverError = '';
     private status: Status = 'starting';
     private requests = 0;
     private lastQueue = -1;
@@ -164,9 +156,6 @@ export class VoiceAdapter extends Adapter {
                       join(dataRoot, 'voice', 'models'),
                       this.log,
                   );
-        this.model = modelOf(cfg.model);
-        // Parakeet stays where it always was; another model gets a directory of its own next to it
-        this.modelDir = this.model.id === MODEL.id ? modelRoot : join(modelRoot, this.model.id);
         this.dataDir = await moveOldDir(
             join(dataRoot, `${OLD_ADAPTER_NAME}.${this.instance}`),
             this.instanceDataDir(),
@@ -187,36 +176,28 @@ export class VoiceAdapter extends Adapter {
         });
         const maxAudioSeconds = Math.round(num(cfg.maxAudioSeconds, 300, 5, 3600));
 
-        this.engine = new Engine({
-            modelDir: this.modelDir,
-            model: this.model.id,
-            language: this.systemLanguage,
-            threads: Math.round(num(cfg.threads, 0, 0, 64)),
-            memoryCheck: cfg.memoryCheck !== false,
-            unloadAfterMs: num(cfg.unloadAfter, 0, 0, 7 * 24 * 60) * 60_000,
-            log: this.log,
-            onState: (state, error) => this.onEngineState(state, error),
+        const routing = new ModelRouting({
+            main: modelOf(cfg.model).id,
+            rows: cfg.languageModels,
+            systemLanguage: this.systemLanguage,
+            warn: text => this.log.warn(text),
         });
-        const packs =
-            this.model.id === TINYASR.id
-                ? new LanguagePacks({
-                      modelDir: this.modelDir,
-                      language: this.systemLanguage,
-                      baseUrl: cfg.downloadUrl || 'https://huggingface.co',
-                      autoDownload: cfg.autoDownload !== false,
-                      signal: this.abort.signal,
-                      log: this.log,
-                  })
-                : undefined;
+        this.routing = routing;
+        for (const used of routing.models) {
+            const model = this.createModel(used, modelRoot);
+            this.models.set(used.id, model);
+            this.mainModel ??= model;
+        }
+        const modelFor = (language?: string): SpeechModel => this.models.get(routing.modelFor(language))!;
         const corrector = createCorrector(cfg.corrections, text => this.log.warn(text));
         this.transcriber = new Transcriber({
-            engine: this.engine,
+            engine: language => modelFor(language).engine,
             corrector,
             maxAudioSeconds,
             ffmpegPath: () => this.ffmpegBin(),
             useHints: cfg.useHints !== false,
-            unavailable: () => this.unavailableReason(),
-            prepare: packs && (language => packs.require(language)),
+            unavailable: language => modelFor(language).unavailable,
+            prepare: language => modelFor(language).prepareLanguage(language),
             onResult: result => this.onResult(result),
             onQueue: queued => this.onQueue(queued),
         });
@@ -225,12 +206,12 @@ export class VoiceAdapter extends Adapter {
             transcriber: this.transcriber,
             session: this.sessionOptions(),
             maxClients: this.maxClients(),
-            languages: expectedLanguages(this.model.id, this.systemLanguage),
+            languages: this.languages,
             otherClients: () => this.server?.clients ?? 0,
         });
 
         await this.startServer();
-        await this.prepareModel();
+        await Promise.all([...this.models.values()].map(model => this.prepareModel(model)));
         if (isSupertonicVoice(cfg.ttsVoice)) {
             // Load the default voice now, so the first answer is spoken without a delay
             try {
@@ -306,7 +287,7 @@ export class VoiceAdapter extends Adapter {
                 }
                 tls = { key: certificates.key, cert: certificates.cert, ca: certificates.ca || undefined };
             } catch (e) {
-                this.fail(`HTTPS is enabled, but the certificates cannot be read: ${e.message}`);
+                this.serverFailed(`HTTPS is enabled, but the certificates cannot be read: ${e.message}`);
                 return;
             }
         }
@@ -324,13 +305,14 @@ export class VoiceAdapter extends Adapter {
             otherClients: () => this.live?.size ?? 0,
             session: this.sessionOptions(),
             transcriber: this.transcriber!,
-            modelId: this.model.id,
-            languages: expectedLanguages(this.model.id, this.systemLanguage),
+            modelId: this.mainModel!.id,
+            modelIds: [...this.models.keys()],
+            languages: this.languages,
             health: () => ({
                 ready: this.status === 'ready' || this.status === 'idle',
                 status: this.status,
-                error: this.status === 'error' ? this.modelError || this.engine?.error : undefined,
-                threads: this.engine?.threads ?? 0,
+                error: this.status === 'error' ? this.errorText() : undefined,
+                threads: this.mainModel?.engine.threads ?? 0,
             }),
             log: this.log,
         });
@@ -349,7 +331,7 @@ export class VoiceAdapter extends Adapter {
             }
         } catch (e) {
             this.server = null;
-            this.fail(
+            this.serverFailed(
                 e.code === 'EADDRINUSE'
                     ? `Port ${this.port} is used by another program. Choose another port in the instance settings.`
                     : `Cannot start the server: ${e.message}`,
@@ -400,102 +382,61 @@ export class VoiceAdapter extends Adapter {
 
     // ---------------------------------------------------------------- model
 
-    /** What must be there before the first request: TinyASR needs its engine and the model of the system language */
-    private modelParts(): { dir: string; model: ModelSpec }[] {
-        const parts: { dir: string; model: ModelSpec }[] = [{ dir: this.modelDir, model: this.model }];
-        if (this.model.id === TINYASR.id) {
-            const { pack } = tinyAsrPack(undefined, this.systemLanguage);
-            parts.push({ dir: packDir(this.modelDir, pack), model: packSpec(pack) });
-        }
-        return parts;
+    private createModel(used: UsedModel, modelRoot: string): SpeechModel {
+        const cfg = this.config;
+        const main = !this.mainModel;
+        return new SpeechModel({
+            id: used.id,
+            main,
+            rowLanguages: used.languages,
+            // Parakeet stays where it always was; another model gets a directory of its own next to it
+            modelDir: used.id === MODEL.id ? modelRoot : join(modelRoot, used.id),
+            language: this.systemLanguage,
+            autoDownload: cfg.autoDownload !== false,
+            baseUrl: cfg.downloadUrl || 'https://huggingface.co',
+            signal: this.abort.signal,
+            threads: Math.round(num(cfg.threads, 0, 0, 64)),
+            memoryCheck: cfg.memoryCheck !== false,
+            unloadAfterMs: num(cfg.unloadAfter, 0, 0, 7 * 24 * 60) * 60_000,
+            log: this.log,
+            onState: (state, error) => this.onEngineState(state, error),
+            onFiles: () => void this.updateStatus(),
+            // The state shows the main model, the others are small or loaded already
+            onProgress: main ? percent => void this.setState('info.modelProgress', percent, true) : undefined,
+        });
     }
 
-    private async prepareModel(): Promise<void> {
-        const signal = this.abort.signal;
+    private async prepareModel(model: SpeechModel): Promise<void> {
         try {
-            const missing: { dir: string; model: ModelSpec }[] = [];
-            const unverified: { dir: string; model: ModelSpec }[] = [];
-            for (const part of this.modelParts()) {
-                const check = await checkModel(part.dir, part.model);
-                if (check !== 'ok') {
-                    (check === 'missing' ? missing : unverified).push(part);
-                }
-            }
-            if (missing.length) {
-                if (this.config.autoDownload === false) {
-                    throw new Error(
-                        `The model files are missing in ${missing.map(part => part.dir).join(' and ')}. Enable the download in the instance settings or copy the files there.`,
-                    );
-                }
-                this.modelState = 'downloading';
-                this.progress = 0;
-                await this.updateStatus();
-                const total = missing.reduce((sum, part) => sum + modelSize(part.model), 0);
-                this.log.info(
-                    `Downloading the model ${this.model.id} (${Math.round(total / 1024 / 1024)} MB) into ${this.modelDir}`,
-                );
-                let done = 0;
-                for (const { dir, model } of missing) {
-                    const size = modelSize(model);
-                    await downloadModel(dir, {
-                        model,
-                        baseUrl: this.config.downloadUrl || 'https://huggingface.co',
-                        signal,
-                        log: this.log,
-                        onProgress: progress => {
-                            this.progress = Math.floor((done * 100 + size * progress.percent) / total);
-                            void this.setState('info.modelProgress', this.progress, true);
-                        },
-                    });
-                    done += size;
-                }
-                this.log.info('The model was downloaded and checked');
-            }
-            if (unverified.length) {
-                this.modelState = 'verifying';
-                await this.updateStatus();
-                this.log.info(`Checking the model files in ${this.modelDir}`);
-                for (const { dir, model } of unverified) {
-                    await verifyModel(dir, signal, model);
-                }
-            }
-            this.modelState = 'available';
-            this.progress = 100;
-            await this.setState('info.modelProgress', 100, true);
-            await this.updateStatus();
+            await model.prepare();
         } catch (e) {
-            if (signal.aborted) {
-                return;
+            if (!this.abort.signal.aborted) {
+                this.fail(e.message);
             }
-            this.modelState = 'error';
-            this.fail(e.message);
             return;
         }
         // Load the model now, so the first request is fast
-        try {
-            await this.engine!.start();
-        } catch (e) {
-            this.log.error(e.message);
-        }
-    }
-
-    private unavailableReason(): string | undefined {
-        if (this.modelState === 'downloading') {
-            return `The model is being downloaded (${this.progress} %)`;
-        }
-        if (this.modelState === 'verifying' || this.modelState === 'checking') {
-            return 'The model files are being checked';
-        }
-        if (this.modelState === 'error') {
-            return this.modelError;
-        }
-        return undefined;
+        this.loading = this.loading.then(async () => {
+            if (this.abort.signal.aborted) {
+                return;
+            }
+            try {
+                await model.engine.start();
+            } catch (e) {
+                this.log.error(e.message);
+            }
+        });
+        await this.loading;
     }
 
     // ---------------------------------------------------------------- states
 
+    private serverFailed(message: string): void {
+        this.serverError = message;
+        this.fail(message);
+    }
+
     private fail(message: string): void {
-        this.modelError = message;
         this.log.error(message);
         void this.setState('info.lastError', message, true);
         void this.updateStatus();
@@ -508,25 +449,30 @@ export class VoiceAdapter extends Adapter {
         void this.updateStatus();
     }
 
-    private async updateStatus(): Promise<void> {
-        let status: Status;
-        if (this.modelState === 'error' || (!this.serverRunning && this.modelError)) {
-            status = 'error';
-        } else if (this.modelState === 'downloading' || this.modelState === 'verifying') {
-            status = this.modelState;
-        } else if (this.modelState === 'checking') {
-            status = 'starting';
-        } else {
-            const engineState = this.engine?.state;
-            status =
-                engineState === 'ready'
-                    ? 'ready'
-                    : engineState === 'loading'
-                      ? 'loading'
-                      : engineState === 'error'
-                        ? 'error'
-                        : 'idle';
+    private modelStatus(model: SpeechModel): Status {
+        if (model.files === 'checking') {
+            return 'starting';
         }
+        if (model.files !== 'available') {
+            return model.files;
+        }
+        const { state } = model.engine;
+        return state === 'stopped' ? 'idle' : state;
+    }
+
+    /** The error of the server or of the main model */
+    private errorText(): string {
+        return this.serverError || this.mainModel?.error || this.mainModel?.engine.error || '';
+    }
+
+    /** The states show the server and the main model; the other models are in the status of the settings and in the log */
+    private async updateStatus(): Promise<void> {
+        const status: Status =
+            this.serverError || !this.mainModel
+                ? this.serverError
+                    ? 'error'
+                    : 'starting'
+                : this.modelStatus(this.mainModel);
         this.status = status;
         await this.setState('info.status', status, true);
         await this.setState(
@@ -579,9 +525,14 @@ export class VoiceAdapter extends Adapter {
         return `${link}<br><span style="color:#ed6c02">⚠ ${escapeHtml(this.t('testPageInsecure', local))}</span>`;
     }
 
+    /** The languages of the test page; undefined if the model detects them itself */
+    private get languages(): ExpectedLanguages | undefined {
+        return this.routing ? routedLanguages(this.routing, this.systemLanguage) : undefined;
+    }
+
     /** Which language the model expects, if a request does not name one */
     private languageText(): string {
-        const code = expectedLanguages(this.model.id, this.systemLanguage)?.default;
+        const code = this.languages?.default;
         if (!code) {
             return this.t('languageDetected');
         }
@@ -596,27 +547,37 @@ export class VoiceAdapter extends Adapter {
      * @param from the admin instance that asks
      */
     private async statusHtml(adminUrl: unknown, from: string | undefined): Promise<string> {
-        const statusText: Record<Status, string> = {
-            starting: this.t('starting'),
-            downloading: this.t('downloading', this.progress),
-            verifying: this.t('verifying'),
-            loading: this.t('loading'),
-            ready: this.t('ready'),
-            idle: this.t('idle'),
-            error: `${this.t('error')}: ${this.modelError || this.engine?.error || ''}`,
+        const statusText = (status: Status, progress: number, error: string): string =>
+            ({
+                starting: this.t('starting'),
+                downloading: this.t('downloading', progress),
+                verifying: this.t('verifying'),
+                loading: this.t('loading'),
+                ready: this.t('ready'),
+                idle: this.t('idle'),
+                error: `${this.t('error')}: ${error}`,
+            })[status];
+        const statusCell = (status: Status, progress: number, error: string): string => {
+            const color = status === 'error' ? '#d32f2f' : status === 'ready' ? '#2e7d32' : 'inherit';
+            return `<span style="color:${color}">${escapeHtml(statusText(status, progress, error))}</span>`;
         };
         if (!this.serverRunning) {
-            return `<p style="color:#d32f2f">${escapeHtml(this.modelError || this.t('notRunning'))}</p>`;
+            return `<p style="color:#d32f2f">${escapeHtml(this.serverError || this.t('notRunning'))}</p>`;
         }
         const base = this.baseUrl();
-        const color = this.status === 'error' ? '#d32f2f' : this.status === 'ready' ? '#2e7d32' : 'inherit';
+        const others = [...this.models.values()].filter(model => model !== this.mainModel);
         const rows: [string, string][] = [
-            [this.t('status'), `<span style="color:${color}">${escapeHtml(statusText[this.status])}</span>`],
+            [this.t('status'), statusCell(this.status, this.mainModel?.progress ?? 0, this.errorText())],
             [this.t('language'), escapeHtml(this.languageText())],
+            // e.g. "tinyasr (de)": a model of "Model per language"
+            ...others.map((model): [string, string] => [
+                `${model.id} (${model.rowLanguages.join(', ')})`,
+                statusCell(this.modelStatus(model), model.progress, model.error || model.engine.error),
+            ]),
             [this.t('endpoint'), `<code>${escapeHtml(base)}/v1/audio/transcriptions</code>`],
             [this.t('testPage'), this.testPageHtml(await this.testPageUrl(adminUrl, from))],
-            [this.t('modelDir'), `<code>${escapeHtml(this.modelDir)}</code>`],
-            [this.t('threads'), escapeHtml(this.engine?.threads)],
+            [this.t('modelDir'), `<code>${escapeHtml(this.mainModel?.dir)}</code>`],
+            [this.t('threads'), escapeHtml(this.mainModel?.engine.threads)],
             [this.t('queue'), escapeHtml(this.transcriber?.scheduler.queued ?? 0)],
         ];
         const table = rows
@@ -649,7 +610,7 @@ export class VoiceAdapter extends Adapter {
         const options = {
             prompt: typeof msg.prompt === 'string' ? msg.prompt : undefined,
             segments: msg.segments === true,
-            // TinyASR and Canary are told the language of the speech; Parakeet decides itself
+            // It selects the model, and TinyASR and Canary are told it
             language: speechLanguage(msg.language),
         };
         let result: JobResult;
@@ -681,6 +642,7 @@ export class VoiceAdapter extends Adapter {
         return {
             text: result.text,
             rawText: result.rawText,
+            model: this.routing?.modelFor(options.language),
             audioSeconds: result.audioSeconds,
             inferenceMs: Math.round(result.inferenceMs),
             queueMs: Math.round(result.queueMs),
@@ -1045,7 +1007,7 @@ export class VoiceAdapter extends Adapter {
             this.live?.closeAll();
             this.transcriber?.scheduler.cancelAll(new Error('The adapter stops'));
             await this.server?.stop();
-            await this.engine?.stop();
+            await Promise.all([...this.models.values()].map(model => model.engine.stop()));
             await this.setState('info.connection', false, true);
         } catch {
             // ignore

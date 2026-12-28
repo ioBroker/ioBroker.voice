@@ -73,5 +73,8 @@
   "TinyASR (small, is told the language)": "TinyASR（小巧，接收语言）",
   "Parakeet TDT 0.6B v3 (detects the language)": "Parakeet TDT 0.6B v3（自行识别语言）",
   "Canary 1B v2 (is told the language)": "Canary 1B v2（接收语言）",
-  "Try the voice": "试听语音"
+  "Try the voice": "试听语音",
+  "Model per language": "按语言选择模型",
+  "A language can get another model than the one above, for example German: TinyASR. The language is the one of the request, otherwise the one of the system. Every model in this table is loaded in addition and needs its own memory. Without a row nothing changes.": "某种语言可以使用与上面不同的模型，例如德语：TinyASR。以请求的语言为准，否则使用系统语言。此表中的每个模型都会额外加载，并需要各自的内存。没有任何行时，一切保持不变。",
+  "Language": "语言"
 }

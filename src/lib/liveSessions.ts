@@ -125,7 +125,7 @@ export class LiveSessions {
 
     private async start(language: string | undefined): Promise<Record<string, unknown>> {
         const { transcriber } = this.options;
-        const reason = transcriber.unavailableReason;
+        const reason = transcriber.unavailableReason(language);
         if (reason) {
             return { error: reason };
         }
