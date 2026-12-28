@@ -321,7 +321,7 @@ Microphone access requires HTTPS or localhost and browser permission. Automatic 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.4.0 (2026-12-28)
 
 - (@GermanBluefox) A third speech recognition model, TinyASR, is the default of new instances: 32 languages, about 35 MB per language group and about 300 MB of memory. It is told the language of the speech; a request without one is recognised in the language of the system. Existing instances keep their model
 - (@GermanBluefox) The test page opens with HTTPS even if admin and the API use HTTP, so the browser allows the microphone: the port of the server accepts both
@@ -344,11 +344,6 @@ Microphone access requires HTTPS or localhost and browser permission. Automatic 
 ### 0.1.7 (2026-11-16)
 
 - (@GermanBluefox) **Renamed from ai-parakeet to voice.** A new instance takes over the settings, the downloaded model, the Piper files and the uploads of `ai-parakeet.<n>` with the same number, see [Moving from ai-parakeet](#moving-from-ai-parakeet)
-
-### 0.1.6 (2026-11-16)
-
-- (@GermanBluefox) The wake word widget can send recognized text to ioBroker.assistant (`ask`) as an alternative to smart-text2command
-- (@GermanBluefox) Removed the npm workspace, so the release script works again
 
 ## License
 

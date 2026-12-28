@@ -1,6 +1,6 @@
 {
   "name": "iobroker.voice",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Local, offline voice for ioBroker: speech recognition with TinyASR or NVIDIA Parakeet TDT 0.6B v3 on the CPU with an OpenAI-compatible API, speech synthesis with Supertonic 3 or Piper and a wake word microphone widget for VIS-2",
   "author": {
     "name": "oweitman",

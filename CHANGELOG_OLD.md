@@ -1,4 +1,9 @@
 # Older changes
+## 0.1.6 (2026-11-16)
+
+- (@GermanBluefox) The wake word widget can send recognized text to ioBroker.assistant (`ask`) as an alternative to smart-text2command
+- (@GermanBluefox) Removed the npm workspace, so the release script works again
+
 ## 0.1.5 (2026-11-16)
 
 - A "wakeword" widget has been added as a web component capable of communicating with "smart-text2command." It is designed to be extensible for communication with the assistant adapter or other adapters.
