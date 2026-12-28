@@ -37,6 +37,7 @@ import {
 import { CUSTOM_VOICE_NAME, PiperTts } from './lib/piperTts';
 import { DEFAULT_STEPS, isSupertonicVoice, MAX_STEPS, MIN_STEPS, SupertonicTts } from './lib/supertonicTts';
 import { directAdminHost, isLoopbackHost, isSecureContextUrl, selectLanAddress } from './lib/network';
+import { expectedLanguages } from './lib/modelLanguages';
 import type { JobResult } from './lib/scheduler';
 import { adapterTimers } from './lib/timers';
 import { LanguagePacks, packDir, packSpec, tinyAsrPack } from './lib/tinyasrPacks';
@@ -323,6 +324,7 @@ export class VoiceAdapter extends Adapter {
             session: this.sessionOptions(),
             transcriber: this.transcriber!,
             modelId: this.model.id,
+            languages: expectedLanguages(this.model.id, this.systemLanguage),
             health: () => ({
                 ready: this.status === 'ready' || this.status === 'idle',
                 status: this.status,
@@ -576,6 +578,16 @@ export class VoiceAdapter extends Adapter {
         return `${link}<br><span style="color:#ed6c02">⚠ ${escapeHtml(this.t('testPageInsecure', local))}</span>`;
     }
 
+    /** Which language the model expects, if a request does not name one */
+    private languageText(): string {
+        const code = expectedLanguages(this.model.id, this.systemLanguage)?.default;
+        if (!code) {
+            return this.t('languageDetected');
+        }
+        const name = new Intl.DisplayNames([this.systemLanguage === 'de' ? 'de' : 'en'], { type: 'language' }).of(code);
+        return this.t('languageExpected', name ?? code);
+    }
+
     /**
      * Status in the configuration dialog
      *
@@ -599,6 +611,7 @@ export class VoiceAdapter extends Adapter {
         const color = this.status === 'error' ? '#d32f2f' : this.status === 'ready' ? '#2e7d32' : 'inherit';
         const rows: [string, string][] = [
             [this.t('status'), `<span style="color:${color}">${escapeHtml(statusText[this.status])}</span>`],
+            [this.t('language'), escapeHtml(this.languageText())],
             [this.t('endpoint'), `<code>${escapeHtml(base)}/v1/audio/transcriptions</code>`],
             [this.t('testPage'), this.testPageHtml(await this.testPageUrl(adminUrl, from))],
             [this.t('modelDir'), `<code>${escapeHtml(this.modelDir)}</code>`],

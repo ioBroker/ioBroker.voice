@@ -4,6 +4,9 @@ const TEXTS = {
     title: 'Live speech recognition',
     intro: 'The ioBroker host transcribes the audio of your microphone; it is not stored.',
     key: 'API key',
+    language: 'Language you speak', languageAuto: 'detected automatically', languageDefault: '{language} (system language)',
+    languageHint: 'The model expects this language and writes down anything else wrongly. The model of a language that is used for the first time may be downloaded first.',
+    preparing: 'The server downloads the model for {language}: {percent} %. The microphone starts by itself.',
     start: 'Start microphone', stop: 'Stop microphone', clear: 'Clear text',
     applyCorrections: 'Apply the correction dictionary',
     original: 'Original recognition', originalHint: '· unchanged output of the model for comparison',
@@ -19,7 +22,7 @@ const TEXTS = {
     starting: 'The server starts…',
     keyNeeded: 'Enter the API key of the instance.',
     askMic: 'Requesting the microphone…',
-    active: 'Microphone on · audio is streamed to the server',
+    active: 'Microphone on · audio is streamed to the server', activeLanguage: 'Microphone on · speak {language}',
     stopping: 'Stopping the microphone · the remaining audio is processed…',
     done: 'Microphone off · transcription finished',
     error: 'Error: {message}',
@@ -43,6 +46,9 @@ const TEXTS = {
     title: 'Live-Spracherkennung',
     intro: 'Der ioBroker-Host transkribiert das Audio deines Mikrofons; es wird nicht gespeichert.',
     key: 'API-Schlüssel',
+    language: 'Gesprochene Sprache', languageAuto: 'wird automatisch erkannt', languageDefault: '{language} (Systemsprache)',
+    languageHint: 'Das Modell erwartet diese Sprache und schreibt alles andere falsch auf. Bei einer neu gewählten Sprache lädt der Server eventuell erst das Modell herunter.',
+    preparing: 'Der Server lädt das Modell für {language} herunter: {percent} %. Das Mikrofon startet danach von selbst.',
     start: 'Mikrofon starten', stop: 'Mikrofon stoppen', clear: 'Text löschen',
     applyCorrections: 'Korrekturwörterbuch anwenden',
     original: 'Originalerkennung', originalHint: '· unveränderte Modellausgabe zum Vergleich',
@@ -58,7 +64,7 @@ const TEXTS = {
     starting: 'Der Server startet…',
     keyNeeded: 'Gib den API-Schlüssel der Instanz ein.',
     askMic: 'Mikrofonzugriff wird angefragt…',
-    active: 'Mikrofon an · Audio wird zum Server gestreamt',
+    active: 'Mikrofon an · Audio wird zum Server gestreamt', activeLanguage: 'Mikrofon an · erwartete Sprache: {language}',
     stopping: 'Mikrofon wird gestoppt · restliches Audio wird verarbeitet…',
     done: 'Mikrofon aus · Transkription abgeschlossen',
     error: 'Fehler: {message}',
@@ -96,6 +102,8 @@ const correctionStatus = document.querySelector('#correction-status');
 const transcriptLabel = document.querySelector('#transcript-label');
 const keyRow = document.querySelector('#key-row');
 const keyInput = document.querySelector('#key');
+const languageSelect = document.querySelector('#language');
+const languageHint = document.querySelector('#language-hint');
 transcript.placeholder = t('placeholder');
 original.placeholder = t('placeholderOriginal');
 metrics.textContent = t('noMeasurement');
@@ -109,6 +117,32 @@ try { keyInput.value = sessionStorage.getItem('voice-key') || ''; } catch { /* s
 keyInput.oninput = () => {
   try { sessionStorage.setItem('voice-key', keyInput.value); } catch { /* storage blocked */ }
   void health();
+};
+
+const languageNames = new Intl.DisplayNames([lang], { type: 'language' });
+const languageName = code => languageNames.of(code) || code;
+let knownLanguages;
+/** Fills the selection; without languages the model detects the language itself */
+function setLanguages(languages) {
+  const key = JSON.stringify(languages ?? null);
+  if (key === knownLanguages) return;
+  knownLanguages = key;
+  languageHint.hidden = !languages;
+  if (!languages) {
+    languageSelect.replaceChildren(new Option(t('languageAuto'), ''));
+    languageSelect.disabled = true;
+    return;
+  }
+  const names = languages.list.map(code => [code, languageName(code)]).sort(([, a], [, b]) => a.localeCompare(b, lang));
+  languageSelect.replaceChildren(...names.map(([code, name]) =>
+    new Option(code === languages.default ? t('languageDefault', { language: name }) : name, code)));
+  let saved = '';
+  try { saved = localStorage.getItem('voice-language') || ''; } catch { /* storage blocked */ }
+  languageSelect.value = languages.list.includes(saved) ? saved : languages.default;
+  languageSelect.disabled = false;
+}
+languageSelect.onchange = () => {
+  try { localStorage.setItem('voice-language', languageSelect.value); } catch { /* storage blocked */ }
 };
 
 function setCorrectionStatus(corrections) {
@@ -137,6 +171,7 @@ async function health() {
     const data = await response.json();
     needsKey = !!data.auth;
     keyRow.hidden = !needsKey;
+    setLanguages(data.languages);
     // Do not reset the checkbox of the user while the model is still loading
     if (data.ready) setCorrectionStatus(data.corrections);
     const keyMissing = needsKey && !keyInput.value.trim();
@@ -163,7 +198,7 @@ async function cleanup(session) {
   if (session.socket && session.socket.readyState < WebSocket.CLOSING) session.socket.close();
   if (active === session) active = null;
   stopButton.disabled = true; clearButton.disabled = false;
-  startButton.disabled = false;
+  startButton.disabled = false; languageSelect.disabled = !languageSelect.value;
 }
 async function fail(session, error) {
   if (active !== session || session.finished) return;
@@ -183,7 +218,8 @@ render(null);
 correctionToggle.onchange = () => render(displayedSession);
 startButton.onclick = async () => {
   if (active) return;
-  const session = { segments: new Map(), stopping: false, finished: false };
+  const session = { segments: new Map(), stopping: false, finished: false, language: languageSelect.value };
+  languageSelect.disabled = true;
   displayedSession = session;
   active = session; startButton.disabled = true; clearButton.disabled = true;
   render(session); metrics.textContent = t('noMeasurement');
@@ -200,8 +236,12 @@ startButton.onclick = async () => {
     url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
     const socket = session.socket = new WebSocket(url);
     socket.binaryType = 'arraybuffer';
-    session.timeout = window.setTimeout(() => void fail(session, new Error(t('noAnswer'))), 15000);
-    socket.onopen = () => socket.send(JSON.stringify({ type: 'hello', key: keyInput.value.trim() || undefined }));
+    const waitForAnswer = () => {
+      window.clearTimeout(session.timeout);
+      session.timeout = window.setTimeout(() => void fail(session, new Error(t('noAnswer'))), 15000);
+    };
+    waitForAnswer();
+    socket.onopen = () => socket.send(JSON.stringify({ type: 'hello', key: keyInput.value.trim() || undefined, language: session.language || undefined }));
     socket.onerror = () => void fail(session, new Error(t('wsFailed')));
     socket.onclose = () => {
       if (!session.finished) void fail(session, new Error(t('interrupted')));
@@ -209,7 +249,11 @@ startButton.onclick = async () => {
     socket.onmessage = async ({ data }) => {
       try {
         const message = JSON.parse(data);
-        if (message.type === 'ready') {
+        if (message.type === 'preparing') {
+          if (session.finished) return;
+          waitForAnswer();
+          status.textContent = t('preparing', { language: languageName(session.language), percent: message.percent });
+        } else if (message.type === 'ready') {
           setCorrectionStatus(message.corrections);
           window.clearTimeout(session.timeout);
           session.node = new AudioWorkletNode(session.context, 'capture');
@@ -228,7 +272,7 @@ startButton.onclick = async () => {
           for (const track of session.stream.getAudioTracks()) track.onended = () => {
             if (!session.stopping && !session.finished) void stopRecording(session);
           };
-          status.textContent = t('active'); stopButton.disabled = false;
+          status.textContent = session.language ? t('activeLanguage', { language: languageName(session.language) }) : t('active'); stopButton.disabled = false;
         } else if (message.type === 'transcript') {
           const previous = session.segments.get(message.segment);
           if (!previous?.final) session.segments.set(message.segment, message);

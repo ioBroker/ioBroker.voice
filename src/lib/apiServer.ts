@@ -14,7 +14,9 @@ import { formatResponse, needsSegments, parseResponseFormat } from './formats';
 import { speechLanguage } from './languages';
 import { correctionInfo, LiveStream } from './liveStream';
 import { getBoundary, parseMultipart } from './multipart';
+import type { ExpectedLanguages } from './modelLanguages';
 import type { JobResult, Owner } from './scheduler';
+import { ModelDownloadingError } from './tinyasrPacks';
 import type { Transcriber } from './transcriber';
 import { adapterTimers } from './timers';
 
@@ -40,6 +42,8 @@ export interface ApiServerOptions {
     transcriber: Transcriber;
     /** Id of the model, for /v1/models and verbose_json (e.g. parakeet-tdt-0.6b-v3) */
     modelId: string;
+    /** The languages a model can be told, for the test page; undefined if it detects the language itself */
+    languages?: ExpectedLanguages;
     /** Status for /health */
     health: () => { ready: boolean; status: string; error?: string; threads: number };
     log: EngineLogger;
@@ -235,6 +239,7 @@ export class ApiServer {
                 ...health,
                 model: `${this.options.modelId} int8`,
                 backend: 'cpu',
+                languages: this.options.languages,
                 auth: !!this.options.apiKey,
                 // the test page opened with HTTP goes to HTTPS on this port
                 securePort: this.closeSockets ? this.address : undefined,
@@ -356,11 +361,16 @@ export class ApiServer {
         }
     }
 
-    /** Live streaming of the test page: `hello` (with the key and the language), then Float32 PCM, then `stop` */
+    /**
+     * Live streaming of the test page: `hello` (with the key and the language), then Float32 PCM, then `stop`.
+     * While the model of the language is downloaded, the answer to `hello` is `preparing`, until `ready` comes.
+     */
     private onStream(socket: WebSocket): void {
         const { transcriber, log } = this.options;
         let stream: LiveStream | null = null;
         let rejected = false;
+        let greeted = false;
+        let prepareTimer: NodeJS.Timeout | undefined;
         const send = (data: unknown): void => {
             if (socket.readyState !== WebSocket.OPEN) {
                 return;
@@ -380,8 +390,35 @@ export class ApiServer {
                 socket.close(1011);
             }
         };
+        const begin = async (language: string | undefined): Promise<void> => {
+            try {
+                await transcriber.prepare(language);
+            } catch (error) {
+                if (socket.readyState !== WebSocket.OPEN) {
+                    return;
+                }
+                if (error instanceof ModelDownloadingError) {
+                    send({ type: 'preparing', percent: error.percent });
+                    prepareTimer = adapterTimers.setTimeout(() => void begin(language), 1000);
+                } else {
+                    fail(error);
+                }
+                return;
+            }
+            if (socket.readyState !== WebSocket.OPEN) {
+                return;
+            }
+            stream = new LiveStream({
+                transcriber,
+                session: this.options.session,
+                language,
+                send,
+                end: ok => socket.close(ok ? 1000 : 1011),
+            });
+            send({ type: 'ready', sampleRate: SAMPLE_RATE, corrections: correctionInfo(transcriber) });
+        };
         const helloTimer = adapterTimers.setTimeout(() => {
-            if (!stream) {
+            if (!greeted) {
                 fail(new Error('No hello message'));
             }
         }, 10_000);
@@ -397,7 +434,7 @@ export class ApiServer {
                         key?: string;
                         language?: unknown;
                     };
-                    if (!stream && message.type === 'hello') {
+                    if (!greeted && message.type === 'hello') {
                         if (this.options.apiKey && !keyMatches(message.key, this.options.apiKey)) {
                             rejected = true;
                             send({ type: 'error', message: 'Invalid API key', auth: true });
@@ -405,14 +442,8 @@ export class ApiServer {
                             return;
                         }
                         adapterTimers.clearTimeout(helloTimer);
-                        stream = new LiveStream({
-                            transcriber,
-                            session: this.options.session,
-                            language: speechLanguage(message.language),
-                            send,
-                            end: ok => socket.close(ok ? 1000 : 1011),
-                        });
-                        send({ type: 'ready', sampleRate: SAMPLE_RATE, corrections: correctionInfo(transcriber) });
+                        greeted = true;
+                        void begin(speechLanguage(message.language));
                         return;
                     }
                     if (stream && message.type === 'stop') {
@@ -440,6 +471,7 @@ export class ApiServer {
         socket.on('error', error => log.debug(`WebSocket: ${error.message}`));
         socket.on('close', () => {
             adapterTimers.clearTimeout(helloTimer);
+            adapterTimers.clearTimeout(prepareTimer);
             stream?.close();
         });
     }

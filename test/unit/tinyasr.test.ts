@@ -9,8 +9,10 @@ import { join } from 'node:path';
 import { SPEECH_LANGUAGES, TINYASR_ONLY_LANGUAGES } from '../../src/lib/languages';
 import { TINYASR, type ModelSpec } from '../../src/lib/modelFiles';
 import { wordsToSegments, wordsToText } from '../../src/lib/tinyasr';
+import { expectedLanguages } from '../../src/lib/modelLanguages';
 import {
     LanguagePacks,
+    ModelDownloadingError,
     packDir,
     packFile,
     packSpec,
@@ -55,6 +57,17 @@ describe('TinyASR: choice of the model', () => {
         assert.equal(choose('en', 'de'), 'en en-ru-uk');
     });
 
+    it('tells the test page which languages can be expected', () => {
+        const tiny = expectedLanguages('tinyasr', 'de');
+        assert.equal(tiny?.default, 'de');
+        assert.equal(tiny?.list.length, 32);
+        assert.equal(expectedLanguages('tinyasr', 'mt')?.default, 'en');
+        const canary = expectedLanguages('canary-1b-v2', 'zh-cn');
+        assert.equal(canary?.default, 'en');
+        assert.equal(canary?.list.length, 25);
+        assert.equal(expectedLanguages('parakeet-tdt-0.6b-v3', 'de'), undefined);
+    });
+
     it('pins the files', () => {
         assert.match(TINYASR.revision, /^[0-9a-f]{40}$/);
         for (const file of [...TINYASR.files, ...TINYASR_PACKS.flatMap(pack => packSpec(pack).files)]) {
@@ -95,6 +108,7 @@ describe('TinyASR: words', () => {
 
 describe('TinyASR: models of other languages', () => {
     const content = Buffer.alloc(50_000, 7);
+    let served = content;
     const spec = (pack: TinyAsrPack): ModelSpec => ({
         repository: 'test/tiny',
         revision: 'abc',
@@ -114,12 +128,21 @@ describe('TinyASR: models of other languages', () => {
     let abort: AbortController;
 
     const create = (autoDownload: boolean): LanguagePacks =>
-        new LanguagePacks({ modelDir, language: 'de', baseUrl, autoDownload, signal: abort.signal, log: silentLog, spec });
+        new LanguagePacks({
+            modelDir,
+            language: 'de',
+            baseUrl,
+            autoDownload,
+            signal: abort.signal,
+            log: silentLog,
+            spec,
+            retryDelayMs: () => 1,
+        });
 
     before(async () => {
         server = createServer((request, response) => {
             requests.push(request.url || '');
-            response.end(content);
+            response.end(served);
         });
         await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
         baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -155,6 +178,29 @@ describe('TinyASR: models of other languages', () => {
         // the same model
         await packs.require('uk');
         assert.deepEqual(requests, ['/test/tiny/resolve/abc/models/en-ru-uk.tzf.gz']);
+    });
+
+    it('reports a failed download once and tries again afterwards', async () => {
+        served = Buffer.alloc(content.length, 8);
+        const packs = create(true);
+        const ask = async (): Promise<Error> => {
+            for (;;) {
+                const error = await packs.require('ru').then(
+                    () => new Error('ready'),
+                    (e: Error) => e,
+                );
+                if (!(error instanceof ModelDownloadingError)) {
+                    return error;
+                }
+                await new Promise(resolve => setTimeout(resolve, 10));
+            }
+        };
+        try {
+            assert.match((await ask()).message, /"ru" cannot be downloaded/);
+        } finally {
+            served = content;
+        }
+        assert.equal((await ask()).message, 'ready');
     });
 
     it('says where to copy the file if the download is off, and takes the copied file', async () => {

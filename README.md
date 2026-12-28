@@ -181,6 +181,8 @@ A session without a message for 15 s is dropped.
 
 With the option **Enable test page**, the server shows a page at `https://<host>:9999/` that sends the audio of the microphone to the adapter and shows the recognized text live, with intermediate results. Browsers allow the microphone only on HTTPS pages or on `localhost`. So the server accepts HTTPS on its port even if the option **HTTPS** is off, with the certificate of the settings or the default certificate of ioBroker; the page opened with `http://` goes to HTTPS by itself. The default certificate is self-signed: confirm the warning of the browser once. The API stays reachable with `http://`. With the option **HTTPS** the server accepts nothing but HTTPS.
 
+With TinyASR and Canary, choose the **language you speak** on the page: the model expects this language and writes down anything else wrongly. The system language is preselected, and the browser remembers the choice. If the model of the language is not there yet, the page shows the progress of its download and starts the microphone afterwards.
+
 The button **Open test page** in the instance settings uses the host name under which the browser reaches admin, if admin runs on the same host and is not behind a reverse proxy. If admin is opened as `http://localhost:8081`, the test page opens as `http://localhost:9999/` and the microphone works without HTTPS; otherwise it opens with HTTPS, even if admin uses HTTP. A host name also matches the certificate better than the IP address. The status in the instance settings warns if the browser will block the microphone at the address of the test page, and the test page itself says so, too.
 
 The page uses a simple level gate to find the end of a sentence (**Silence that ends a sentence**). On a Raspberry Pi an interval of 2-3 s for the intermediate results is better, because every intermediate result recognizes the whole sentence again.
@@ -321,6 +323,7 @@ Microphone access requires HTTPS or localhost and browser permission. Automatic 
 
 - (@GermanBluefox) A third speech recognition model, TinyASR, is the default of new instances: 32 languages, about 35 MB per language group and about 300 MB of memory. It is told the language of the speech; a request without one is recognised in the language of the system. Existing instances keep their model
 - (@GermanBluefox) The test page opens with HTTPS even if admin and the API use HTTP, so the browser allows the microphone: the port of the server accepts both
+- (@GermanBluefox) The test page shows which language the model expects and lets you choose another one; the status in the settings names the expected language, too
 
 ### 0.3.0 (2026-12-25)
 

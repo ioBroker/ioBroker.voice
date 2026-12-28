@@ -89,6 +89,11 @@ export class Transcriber {
         };
     }
 
+    /** Resolves if the model can be used for the language, rejects with the reason if not (yet) */
+    public async prepare(language?: string): Promise<void> {
+        await this.options.prepare?.(language);
+    }
+
     private checkAvailable(): void {
         const reason = this.options.unavailable();
         if (reason) {

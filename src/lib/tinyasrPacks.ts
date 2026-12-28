@@ -124,6 +124,17 @@ export function packSpec(pack: TinyAsrPack): ModelSpec {
     };
 }
 
+/** The model of the language is on its way: the caller may ask again */
+export class ModelDownloadingError extends RequestError {
+    public constructor(
+        language: string,
+        /** Progress of the download */
+        public readonly percent: number,
+    ) {
+        super(`The model for the language "${language}" is being downloaded (${percent} %)`, 503, 'model_not_ready');
+    }
+}
+
 export interface LanguagePacksOptions {
     modelDir: string;
     /** The system language */
@@ -135,6 +146,8 @@ export interface LanguagePacksOptions {
     log: EngineLogger;
     /** For tests: other files */
     spec?: (pack: TinyAsrPack) => ModelSpec;
+    /** For tests: a shorter wait between the attempts of a download */
+    retryDelayMs?: (attempt: number) => number;
 }
 
 /** Gets the model of another language than the one of the system when it is first asked for */
@@ -142,6 +155,8 @@ export class LanguagePacks {
     private readonly ready = new Set<string>();
     /** Percent of the running downloads */
     private readonly running = new Map<string, number>();
+    /** Error of the last download, until a caller got it: so waiting for the model does not start it again and again */
+    private readonly failed = new Map<string, string>();
 
     public constructor(private readonly options: LanguagePacksOptions) {}
 
@@ -156,6 +171,15 @@ export class LanguagePacks {
         const { language: code, pack } = tinyAsrPack(language, this.options.language);
         if (this.ready.has(pack.id)) {
             return;
+        }
+        const failure = this.failed.get(pack.id);
+        if (failure) {
+            this.failed.delete(pack.id);
+            throw new RequestError(
+                `The model for the language "${code}" cannot be downloaded: ${failure}`,
+                503,
+                'model_not_ready',
+            );
         }
         if (!this.running.has(pack.id)) {
             const dir = packDir(modelDir, pack);
@@ -177,11 +201,7 @@ export class LanguagePacks {
             }
             void this.download(pack, dir, spec);
         }
-        throw new RequestError(
-            `The model for the language "${code}" is being downloaded (${this.running.get(pack.id) ?? 0} %)`,
-            503,
-            'model_not_ready',
-        );
+        throw new ModelDownloadingError(code, this.running.get(pack.id) ?? 0);
     }
 
     private async download(pack: TinyAsrPack, dir: string, model: ModelSpec): Promise<void> {
@@ -196,12 +216,14 @@ export class LanguagePacks {
                 baseUrl,
                 signal,
                 log,
+                retryDelayMs: this.options.retryDelayMs,
                 onProgress: progress => this.running.set(pack.id, progress.percent),
             });
             this.ready.add(pack.id);
             log.info(`The model for ${pack.languages.join(', ')} was downloaded and checked`);
         } catch (error) {
             if (!signal.aborted) {
+                this.failed.set(pack.id, (error as Error).message);
                 log.error(`Cannot download the model for ${pack.languages.join(', ')}: ${(error as Error).message}`);
             }
         } finally {
