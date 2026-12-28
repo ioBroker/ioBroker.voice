@@ -31,7 +31,7 @@ export interface VoiceConfig {
     /** Serve the browser test page with live microphone streaming at "/" */
     testPage: boolean;
 
-    /** Speech recognition model: 'parakeet-tdt-0.6b-v3' (default) or 'canary-1b-v2' (is told the language) */
+    /** Speech recognition model: 'tinyasr' (default), 'canary-1b-v2' (both are told the language) or 'parakeet-tdt-0.6b-v3' */
     model: string;
     /** Directory of the model files. Empty = <iobroker-data>/voice/models */
     modelDir: string;

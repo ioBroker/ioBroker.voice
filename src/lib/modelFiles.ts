@@ -61,22 +61,52 @@ export const CANARY = {
     ],
 } as const;
 
+/** Files of the TinyASR engine, next to the subdirectories of its models */
+export const TINYASR_WASM = 'tinyasr-mt-relaxed.wasm';
+export const TINYASR_VAD = 'silero_vad.onnx.gz';
+
+/**
+ * TinyASR (Telegram, GPL-3.0): the engine, its authors' WebAssembly build with threads, and the voice activity
+ * detection. The models of the languages are in tinyasrPacks.ts. The engine is only on GitHub, not on Hugging Face.
+ * The revisions are pinned, the checksum of the engine was calculated from the file.
+ */
+export const TINYASR = {
+    id: 'tinyasr',
+    repository: 'TelegramMessenger/TinyASR',
+    revision: '7a22af6ecb5b28aab96afb92be6b528b079a4d7d',
+    files: [
+        {
+            name: TINYASR_WASM,
+            url: 'https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/web/tinyasr-mt-relaxed.wasm',
+            size: 935_138,
+            sha256: 'a129bb4e1eb5beabd3bdf544fc0491c7d3231d2f01aad5d1273eeb960dc4923f',
+        },
+        {
+            name: TINYASR_VAD,
+            path: 'models/silero_vad.onnx.gz',
+            size: 1_936_861,
+            sha256: '4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13',
+        },
+    ],
+} as const;
+
 /** The models the adapter can run */
-export type KnownModel = typeof MODEL | typeof CANARY;
+export type KnownModel = typeof MODEL | typeof CANARY | typeof TINYASR;
 export type ModelId = KnownModel['id'];
 
 /**
  * Free memory a model needs to be loaded (MB). The process of Parakeet needs about 1.1 GB with 12-second windows,
- * measured on a Raspberry Pi 5.
+ * measured on a Raspberry Pi 5. TinyASR needs about 300 MB with one language and 4 threads, measured on Windows x64.
  */
 export const MODEL_MEMORY_MB: Record<ModelId, number> = {
     [MODEL.id]: 1100,
     [CANARY.id]: 1700,
+    [TINYASR.id]: 350,
 };
 
-/** @param id the setting `model`; anything unknown is Parakeet */
+/** @param id the setting `model`; anything unknown is the default, TinyASR */
 export function modelOf(id: unknown): KnownModel {
-    return id === CANARY.id ? CANARY : MODEL;
+    return [MODEL, CANARY].find(model => model.id === id) ?? TINYASR;
 }
 
 /** @param model the model */
@@ -88,6 +118,10 @@ export const MODEL_SIZE = modelSize(MODEL);
 
 export interface ModelFile {
     name: string;
+    /** Path in the repository, if it is not the name */
+    path?: string;
+    /** Address of a file that is not on Hugging Face */
+    url?: string;
     size: number;
     sha256: string;
 }
@@ -238,8 +272,10 @@ export async function downloadModel(dir: string, options: DownloadOptions): Prom
     for (const file of missing) {
         const target = join(dir, file.name);
         const part = `${target}.part`;
-        const url = `${base}/${model.repository}/resolve/${model.revision}/${file.name}`;
-        log.info(`Downloading ${file.name} (${Math.round(file.size / 1024 / 1024)} MB) from ${base}`);
+        const url = file.url ?? `${base}/${model.repository}/resolve/${model.revision}/${file.path ?? file.name}`;
+        log.info(
+            `Downloading ${file.name} (${Math.round(file.size / 1024 / 1024)} MB) from ${file.url ? new URL(file.url).origin : base}`,
+        );
 
         for (let attempt = 1; ; attempt++) {
             signal?.throwIfAborted();

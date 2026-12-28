@@ -1,9 +1,11 @@
-import { createRoot as e, memo as t, useEffect as n, useLayoutEffect as r, useRef as i, useState as a, jsx as o, jsxs as s } from "../../../lib/esm/react-19.js";
+import { createRoot as _, memo as e, useEffect as at, useLayoutEffect as ot, useRef as i, useState as a, jsx as o, jsxs as s } from "../../../lib/esm/react-19.js";
 // \0rolldown/runtime.js
 var c = /* @__PURE__ */ ((e) => typeof require < "u" ? require : typeof Proxy < "u" ? new Proxy(e, { get: (e, t) => (typeof require < "u" ? require : e)[t] }) : e)(function(e) {
 	if (typeof require < "u") return require.apply(this, arguments);
 	throw Error("Calling `require` for \"" + e + "\" in an environment that doesn't expose the `require` function. See https://rolldown.rs/in-depth/bundling-cjs#require-external-modules for more details.");
-}), l = "iob-dialog-close";
+}), 
+// node_modules/@iobroker/web-components/build/dialog.js
+l = "iob-dialog-close";
 function u(e) {
 	return !!e.form;
 }
@@ -48,7 +50,7 @@ function g(e, t) {
 	return n;
 }
 // node_modules/@iobroker/web-components/build/theme.js
-var _ = "\"Roboto\", \"Helvetica\", \"Arial\", sans-serif", v = Object.freeze({
+var t = "\"Roboto\", \"Helvetica\", \"Arial\", sans-serif", v = Object.freeze({
 	type: "light",
 	primary: "#3399CC",
 	primaryContrast: "#FFFFFF",
@@ -63,7 +65,7 @@ var _ = "\"Roboto\", \"Helvetica\", \"Arial\", sans-serif", v = Object.freeze({
 	warning: "#ED6C02",
 	info: "#0288D1",
 	success: "#2E7D32",
-	fontFamily: _,
+	fontFamily: t,
 	fontSize: 14,
 	borderRadius: 4
 }), y = Object.freeze({
@@ -81,7 +83,7 @@ var _ = "\"Roboto\", \"Helvetica\", \"Arial\", sans-serif", v = Object.freeze({
 	warning: "#FFA726",
 	info: "#29B6F6",
 	success: "#66BB6A",
-	fontFamily: _,
+	fontFamily: t,
 	fontSize: 14,
 	borderRadius: 4
 }), b = [
@@ -105,19 +107,16 @@ function ee(e) {
 }
 function te(e) {
 	if (!e || typeof e != "object") return ee(typeof e == "string" ? e : "light");
-	let t = e, n = ee(typeof t.type == "string" ? t.type : "light");
-	for (let e of b) {
-		let r = t[e];
-		typeof r == "string" && r.trim() && (n[e] = r.trim());
+	let t = ee(typeof e.type == "string" ? e.type : "light");
+	for (let n of b) {
+		let r = e[n];
+		typeof r == "string" && r.trim() && (t[n] = r.trim());
 	}
-	for (let e of x) {
-		let r = t[e], i = typeof r == "string" ? parseFloat(r) : r;
-		typeof i == "number" && Number.isFinite(i) && i >= 0 && (n[e] = i);
+	for (let n of x) {
+		let r = e[n], i = typeof r == "string" ? parseFloat(r) : r;
+		typeof i == "number" && Number.isFinite(i) && i >= 0 && (t[n] = i);
 	}
-	return n;
-}
-function S(e, t) {
-	return e.type === t.type && b.every((n) => e[n] === t[n]) && x.every((n) => e[n] === t[n]);
+	return t;
 }
 function ne(e) {
 	return `--iob-${e.replace(/[A-Z]/g, (e) => `-${e.toLowerCase()}`)}`;
@@ -286,77 +285,88 @@ function ue(e, t = {}) {
 function de(e) {
 	return [...new Set(e.filter((e) => typeof e == "string" && !!e))];
 }
-var fe = [
+var et = [
 	"socket",
 	"dialogs",
 	"theme",
 	"editMode",
+	"autoHeight",
 	"settings",
 	"value"
-], pe = class extends HTMLElement {
+], tt = class extends HTMLElement {
 	states = {};
 	objects = {};
 	#e = null;
 	#t = {};
 	#n = te("light");
 	#r = !1;
-	#i = null;
-	#a = void 0;
-	#o = null;
-	#s = !1;
-	#c = (e, t) => {
-		this.#o?.states.includes(e) && (this.states[e] = t || null, this.#_());
-	};
+	#i = !1;
+	#a = null;
+	#o = void 0;
+	#s = null;
+	#c = !1;
 	#l = (e, t) => {
-		this.#o?.objects.includes(e) && (this.objects[e] = t || null, this.#d());
+		this.#s?.states.includes(e) && (this.states[e] = t || null, this.#y());
+	};
+	#u = (e, t) => {
+		this.#s?.objects.includes(e) && (this.objects[e] = t || null, this.#p());
 	};
 	get socket() {
 		return this.#e;
 	}
 	set socket(e) {
-		this.#e = e || null, this.#d();
+		this.#e = e || null, this.#p();
 	}
 	get settings() {
 		return this.#t;
 	}
 	set settings(e) {
-		this.#t = e || {}, this.#d();
+		this.#t = e || {}, this.#p();
 	}
 	get theme() {
 		return this.#n;
 	}
 	set theme(e) {
 		let t = te(e);
-		S(t, this.#n) || (this.#n = t, this.#u(), this.#_());
+		(function(e, t) {
+			return e.type === t.type && b.every((n) => e[n] === t[n]) && x.every((n) => e[n] === t[n]);
+		})(t, this.#n) || (this.#n = t, this.#d(), this.#y());
 	}
 	get editMode() {
 		return this.#r;
 	}
 	set editMode(e) {
 		let t = !!e;
-		t !== this.#r && (this.#r = t, this.#_());
+		t !== this.#r && (this.#r = t, this.#y());
 	}
-	get dialogs() {
+	get autoHeight() {
 		return this.#i;
 	}
-	set dialogs(e) {
-		this.#i = e || null;
+	set autoHeight(e) {
+		let t = !!e;
+		t !== this.#i && (this.#i = t, this.#f(), this.#y());
 	}
-	get value() {
+	get dialogs() {
 		return this.#a;
 	}
+	set dialogs(e) {
+		this.#a = e || null;
+	}
+	get value() {
+		return this.#o;
+	}
 	set value(e) {
-		e !== this.#a && (this.#a = e, this.#_());
+		e !== this.#o && (this.#o = e, this.#y());
 	}
 	connectedCallback() {
-		for (let e of fe) if (Object.prototype.hasOwnProperty.call(this, e)) {
+		for (let e of et) if (Object.prototype.hasOwnProperty.call(this, e)) {
 			let t = this[e];
 			delete this[e], this[e] = t;
 		}
-		this.#u(), this.#d();
+		this.#d(), this.#f(), this.#p();
 	}
 	disconnectedCallback() {
-		this.#g();
+		this.#v();
 	}
 	getStateIds(e) {
 		return [];
@@ -386,68 +396,67 @@ var fe = [
 	}
 	async openDialog(e) {
 		if (this.#r) return null;
-		let t = this.#i ? await this.#i.open(e) : await ue(e, {
+		let t = this.#a ? await this.#a.open(e) : await ue(e, {
 			lang: this.systemLang,
 			theme: this.#n
 		});
 		return u(e) ? t && typeof t == "object" ? g(p(e.form), t) : null : t ?? null;
 	}
-	#u() {
+	#d() {
 		for (let [e, t] of Object.entries(re(this.#n))) this.style.setProperty(e, t);
 	}
-	#d() {
+	#f() {
+		this.toggleAttribute("auto-height", this.#i);
+	}
+	#p() {
 		if (!this.isConnected) return;
 		let e = this.#e, t = e ? de(this.getStateIds(this.#t)) : [], n = e ? de(this.getObjectIds(this.#t)) : [];
-		this.#o && this.#o.socket !== e && this.#g();
-		let r = this.#o?.states || [], i = this.#o?.objects || [], a = r.filter((e) => !t.includes(e)), o = i.filter((e) => !n.includes(e)), s = t.filter((e) => !r.includes(e)), c = n.filter((e) => !i.includes(e));
-		e && a.length && e.unsubscribeState(a, this.#c), e && o.length && this.#h(e, o);
+		this.#s && this.#s.socket !== e && this.#v();
+		let r = this.#s?.states || [], i = this.#s?.objects || [], a = r.filter((e) => !t.includes(e)), o = i.filter((e) => !n.includes(e)), s = t.filter((e) => !r.includes(e)), c = n.filter((e) => !i.includes(e));
+		e && a.length && e.unsubscribeState(a, this.#l), e && o.length && this.#_(e, o);
 		for (let e of a) delete this.states[e];
 		for (let e of [...a, ...o]) !t.includes(e) && !n.includes(e) && delete this.objects[e];
-		this.#o = e && (t.length || n.length) ? {
+		this.#s = e && (t.length || n.length) ? {
 			socket: e,
 			states: t,
 			objects: n
-		} : null, e && s.length && this.#p(e, s), e && c.length && this.#m(e, c), this.#_();
+		} : null, e && s.length && this.#h(e, s), e && c.length && this.#g(e, c), this.#y();
 	}
-	#f(e, t, n) {
-		return this.#o?.socket === e && this.#o[t].includes(n);
-	}
-	#p(e, t) {
-		e.subscribeState(t, this.#c).catch((e) => console.warn(`<${this.localName}>: cannot subscribe ${t.join(", ")}: ${e}`));
-		for (let n of t) e.getState(n).then((t) => {
-			this.#f(e, "states", n) && this.states[n] === void 0 && (this.states[n] = t || null, this.#_());
-		}).catch(() => {}), e.getObject(n).then((t) => {
-			this.#f(e, "states", n) && !this.#f(e, "objects", n) && (this.objects[n] = t || null, this.#_());
-		}).catch(() => {});
-	}
-	#m(e, t) {
-		e.subscribeObject(t, this.#l).catch((e) => console.warn(`<${this.localName}>: cannot subscribe the objects ${t.join(", ")}: ${e}`));
-		for (let n of t) e.getObject(n).then((t) => {
-			this.#f(e, "objects", n) && (this.objects[n] = t || null, this.#d());
-		}).catch(() => {});
+	#m(e, t, n) {
+		return this.#s?.socket === e && this.#s[t].includes(n);
 	}
 	#h(e, t) {
-		e.unsubscribeObject(t, this.#l).catch(() => {});
+		e.subscribeState(t, this.#l).catch((e) => console.warn(`<${this.localName}>: cannot subscribe ${t.join(", ")}: ${e}`));
+		for (let n of t) e.getState(n).then((t) => {
+			this.#m(e, "states", n) && this.states[n] === void 0 && (this.states[n] = t || null, this.#y());
+		}).catch(() => {}), e.getObject(n).then((t) => {
+			this.#m(e, "states", n) && !this.#m(e, "objects", n) && (this.objects[n] = t || null, this.#y());
+		}).catch(() => {});
 	}
-	#g() {
-		if (this.#o) {
-			let { socket: e, states: t, objects: n } = this.#o;
-			t.length && e.unsubscribeState(t, this.#c), n.length && this.#h(e, n), this.#o = null;
+	#g(e, t) {
+		e.subscribeObject(t, this.#u).catch((e) => console.warn(`<${this.localName}>: cannot subscribe the objects ${t.join(", ")}: ${e}`));
+		for (let n of t) e.getObject(n).then((t) => {
+			this.#m(e, "objects", n) && (this.objects[n] = t || null, this.#p());
+		}).catch(() => {});
+	}
+	#_(e, t) {
+		e.unsubscribeObject(t, this.#u).catch(() => {});
+	}
+	#v() {
+		if (this.#s) {
+			let { socket: e, states: t, objects: n } = this.#s;
+			t.length && e.unsubscribeState(t, this.#l), n.length && this.#_(e, n), this.#s = null;
 		}
 		this.states = {}, this.objects = {};
 	}
-	#_() {
-		this.#s || (this.#s = !0, queueMicrotask(() => {
-			this.#s = !1, this.isConnected && this.render();
+	#y() {
+		this.#c || (this.#c = !0, queueMicrotask(() => {
+			this.#c = !1, this.isConnected && this.render();
 		}));
 	}
-};
-function me(e, t) {
-	let n = typeof e == "string" ? e : e.tag;
-	customElements.get(n) || customElements.define(n, t);
-}
+}, 
 // src/speech.ts
-var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [], _e = class {
+nt = "__auto_local__", rt = () => window.speechSynthesis?.getVoices() || [], it = class {
 	utterance;
 	activity;
 	generation = 0;
@@ -456,7 +465,7 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 		if (!e.trim() || !a || typeof SpeechSynthesisUtterance > "u") return "unavailable";
 		this.cancel();
 		let o = ++this.generation, s = t.toLowerCase(), c = s.split("-")[0], l = () => {
-			let e = ge();
+			let e = rt();
 			if (r) return e.find((e) => e.voiceURI === r || e.name === r);
 			let t = e.filter((e) => e.localService === !0);
 			return t.find((e) => e.lang.toLowerCase() === s) || t.find((e) => e.lang.toLowerCase().split("-")[0] === c);
@@ -487,7 +496,9 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 	cancel() {
 		++this.generation, this.utterance && (this.utterance.onend = null, this.utterance.onerror = null, this.utterance = void 0, this.activity?.(!1), this.activity = void 0, window.speechSynthesis?.cancel());
 	}
-}, ve = {
+}, 
+// src/i18n.ts
+n = {
 	widgetName: "Wake word microphone",
 	description: "Local voice input through ioBroker.voice",
 	common: "Common",
@@ -551,7 +562,7 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 	missingVoice: "Selected voice unavailable",
 	noBrowserVoices: "No browser voices available",
 	microphoneLevel: "Microphone level"
-}, ye = {
+}, r = {
 	widgetName: "Aktivierungswort-Mikrofon",
 	description: "Lokale Spracheingabe über ioBroker.voice",
 	common: "Allgemein",
@@ -615,7 +626,7 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 	missingVoice: "Gewählte Stimme nicht verfügbar",
 	noBrowserVoices: "Keine Browserstimmen verfügbar",
 	microphoneLevel: "Mikrofonpegel"
-}, be = {
+}, st = {
 	widgetName: "Микрофон с ключевым словом",
 	description: "Локальный голосовой ввод через ioBroker.voice",
 	common: "Общие",
@@ -679,7 +690,7 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 	missingVoice: "Выбранный голос недоступен",
 	noBrowserVoices: "Голоса браузера недоступны",
 	microphoneLevel: "Уровень микрофона"
-}, xe = {
+}, ct = {
 	widgetName: "Microfone com palavra de ativação",
 	description: "Entrada de voz local via ioBroker.voice",
 	common: "Comum",
@@ -743,7 +754,7 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 	missingVoice: "Voz selecionada indisponível",
 	noBrowserVoices: "Sem vozes do navegador",
 	microphoneLevel: "Nível do microfone"
-}, Se = {
+}, lt = {
 	widgetName: "Wekwoordmicrofoon",
 	description: "Lokale spraakinvoer via ioBroker.voice",
 	common: "Algemeen",
@@ -807,7 +818,7 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 	missingVoice: "Gekozen stem niet beschikbaar",
 	noBrowserVoices: "Geen browserstemmen beschikbaar",
 	microphoneLevel: "Microfoonniveau"
-}, Ce = {
+}, ut = {
 	widgetName: "Microphone à mot d’activation",
 	description: "Entrée vocale locale via ioBroker.voice",
 	common: "Commun",
@@ -871,7 +882,7 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 	missingVoice: "Voix choisie indisponible",
 	noBrowserVoices: "Aucune voix du navigateur disponible",
 	microphoneLevel: "Niveau du microphone"
-}, we = {
+}, dt = {
 	widgetName: "Microfono con parola di attivazione",
 	description: "Input vocale locale tramite ioBroker.voice",
 	common: "Comune",
@@ -935,7 +946,7 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 	missingVoice: "Voce selezionata non disponibile",
 	noBrowserVoices: "Nessuna voce del browser disponibile",
 	microphoneLevel: "Livello del microfono"
-}, Te = {
+}, en = {
 	widgetName: "Micrófono con palabra de activación",
 	description: "Entrada de voz local mediante ioBroker.voice",
 	common: "Común",
@@ -999,7 +1010,7 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 	missingVoice: "Voz seleccionada no disponible",
 	noBrowserVoices: "No hay voces del navegador",
 	microphoneLevel: "Nivel del micrófono"
-}, Ee = {
+}, tn = {
 	widgetName: "Mikrofon ze słowem aktywacyjnym",
 	description: "Lokalne wprowadzanie głosowe przez ioBroker.voice",
 	common: "Ogólne",
@@ -1063,7 +1074,7 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 	missingVoice: "Wybrany głos niedostępny",
 	noBrowserVoices: "Brak głosów przeglądarki",
 	microphoneLevel: "Poziom mikrofonu"
-}, De = {
+}, nn = {
 	widgetName: "Мікрофон із ключовим словом",
 	description: "Локальне голосове введення через ioBroker.voice",
 	common: "Загальні",
@@ -1127,7 +1138,7 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 	missingVoice: "Обраний голос недоступний",
 	noBrowserVoices: "Голоси браузера недоступні",
 	microphoneLevel: "Рівень мікрофона"
-}, Oe = {
+}, rn = {
 	widgetName: "唤醒词麦克风",
 	description: "通过 ioBroker.voice 进行本地语音输入",
 	common: "通用",
@@ -1191,7 +1202,7 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 	missingVoice: "所选语音不可用",
 	noBrowserVoices: "没有可用的浏览器语音",
 	microphoneLevel: "麦克风音量"
-}, ke = {
+}, an = {
 	en: "English",
 	de: "Deutsch",
 	ru: "Русский",
@@ -1203,30 +1214,24 @@ var he = "__auto_local__", ge = () => window.speechSynthesis?.getVoices() || [],
 	pl: "Polski",
 	uk: "Українська",
 	"zh-cn": "简体中文"
-}, Ae = {
-	en: ve,
-	de: ye,
-	ru: be,
-	pt: xe,
-	nl: Se,
-	fr: Ce,
-	it: we,
-	es: Te,
-	pl: Ee,
-	uk: De,
-	"zh-cn": Oe
+}, on = {
+	en: n,
+	de: r,
+	ru: st,
+	pt: ct,
+	nl: lt,
+	fr: ut,
+	it: dt,
+	es: en,
+	pl: tn,
+	uk: nn,
+	"zh-cn": rn
 };
-function je(e, t) {
-	return Ae[t][e];
-}
-function Me(e) {
-	let t = (e || "").toLowerCase().replace("_", "-");
-	if (t.startsWith("zh")) return "zh-cn";
-	let n = t.split("-")[0];
-	return n in ke ? n : "en";
+function sn(e, t) {
+	return on[t][e];
 }
 // src/WakewordView.tsx
-var Ne = "M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3m5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72z", Pe = "M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.2 7.2 0 0 0-1.63-.94l-.36-2.54a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.59.23-1.13.54-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.74 8.84a.5.5 0 0 0 .12.64l2.03 1.58a6.8 6.8 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.21.37.3.61.22l2.39-.96c.5.39 1.04.7 1.63.94l.36 2.54c.04.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.59-.23 1.13-.54 1.63-.94l2.39.96c.24.09.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64L19.14 12.94zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z", Fe = {
+var cn = "M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3m5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72z", ln = "M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.2 7.2 0 0 0-1.63-.94l-.36-2.54a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.59.23-1.13.54-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.74 8.84a.5.5 0 0 0 .12.64l2.03 1.58a6.8 6.8 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.21.37.3.61.22l2.39-.96c.5.39 1.04.7 1.63.94l.36 2.54c.04.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.59-.23 1.13-.54 1.63-.94l2.39.96c.24.09.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64L19.14 12.94zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z", un = {
 	disabled: "micOff",
 	initializing: "initializing",
 	listening: "listening",
@@ -1235,91 +1240,91 @@ var Ne = "M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1
 	processing: "processing",
 	result: "result",
 	error: "error"
-}, Ie = t(function({ language: e, voiceURI: t, onChange: r }) {
-	let [i, c] = a(ge);
-	n(() => {
+}, dn = e(function({ language: e, voiceURI: t, onChange: n }) {
+	let [r, i] = a(rt);
+	at(() => {
 		let e = window.speechSynthesis;
 		if (!e) return;
-		let t = () => c(ge());
+		let t = () => i(rt());
 		return t(), e.addEventListener("voiceschanged", t), () => e.removeEventListener("voiceschanged", t);
 	}, []);
-	let l = (t) => je(t, e), u = i.some((e) => e.voiceURI === t);
+	let c = (t) => sn(t, e), l = r.some((e) => e.voiceURI === t);
 	return /* @__PURE__ */ s("label", {
 		part: "voice-picker",
 		className: "voice-picker",
 		children: [
-			l("voice"),
+			c("voice"),
 			/* @__PURE__ */ s("select", {
-				"aria-label": l("voice"),
+				"aria-label": c("voice"),
 				value: t,
-				onChange: (e) => r(e.target.value),
+				onChange: (e) => n(e.target.value),
 				children: [
 					/* @__PURE__ */ o("option", {
-						value: he,
-						children: l("automaticLocal")
+						value: nt,
+						children: c("automaticLocal")
 					}),
-					t !== "__auto_local__" && !u ? /* @__PURE__ */ o("option", {
+					t !== "__auto_local__" && !l ? /* @__PURE__ */ o("option", {
 						value: t,
 						disabled: !0,
-						children: l("missingVoice")
+						children: c("missingVoice")
 					}) : null,
-					i.map((e) => /* @__PURE__ */ s("option", {
+					r.map((e) => /* @__PURE__ */ s("option", {
 						value: e.voiceURI,
 						children: [
 							e.name,
 							" (",
-							e.localService === !0 ? l("local") : l("remote"),
+							e.localService === !0 ? c("local") : c("remote"),
 							") — ",
 							e.lang
 						]
 					}, e.voiceURI))
 				]
 			}),
-			i.length ? null : /* @__PURE__ */ o("small", { children: l("noBrowserVoices") })
+			r.length ? null : /* @__PURE__ */ o("small", { children: c("noBrowserVoices") })
 		]
 	});
-}), Le = t(function({ messages: e, language: t, maxMessages: n }) {
-	let a = i(null), c = i(null), l = () => {
-		a.current && (a.current.scrollTop = a.current.scrollHeight);
+}), er = e(function({ messages: e, language: t, maxMessages: n }) {
+	let r = i(null), a = i(null), c = () => {
+		r.current && (r.current.scrollTop = r.current.scrollHeight);
 	};
-	r(l, [e, n]), r(() => {
-		if (!a.current || !c.current || typeof ResizeObserver > "u") return;
-		let e = new ResizeObserver(l);
-		e.observe(a.current), e.observe(c.current);
-		let t = a.current.getRootNode(), n = t instanceof ShadowRoot ? t.host.closest(".vis-widget") : null, r = n ? new MutationObserver(l) : null;
-		return n && r && r.observe(n, {
+	ot(c, [e, n]), ot(() => {
+		if (!r.current || !a.current || typeof ResizeObserver > "u") return;
+		let e = new ResizeObserver(c);
+		e.observe(r.current), e.observe(a.current);
+		let t = r.current.getRootNode(), n = t instanceof ShadowRoot ? t.host.closest(".vis-widget") : null, i = n ? new MutationObserver(c) : null;
+		return n && i && i.observe(n, {
 			attributes: !0,
 			attributeFilter: ["style", "class"]
 		}), () => {
-			e.disconnect(), r?.disconnect();
+			e.disconnect(), i?.disconnect();
 		};
 	}, []);
-	let u = (e) => je(e, t);
+	let l = (e) => sn(e, t);
 	return /* @__PURE__ */ o("section", {
 		part: "chat",
 		className: "chat",
-		"aria-label": u("conversation"),
+		"aria-label": l("conversation"),
 		role: "log",
-		ref: a,
+		ref: r,
 		children: /* @__PURE__ */ o("div", {
 			className: "chat-content",
-			ref: c,
+			ref: a,
 			children: e.length ? e.slice(-n).map((e) => /* @__PURE__ */ s("div", {
 				part: e.role === "user" ? "chat-user" : "chat-reply",
 				className: `chat-entry ${e.role} ${e.status || ""}`,
 				children: [/* @__PURE__ */ o("span", {
 					className: "chat-source",
-					children: e.role === "user" ? u("you") : e.source || ""
-				}), /* @__PURE__ */ o("p", { children: e.status === "pending" ? u("pendingReply") : e.text })]
+					children: e.role === "user" ? l("you") : e.source || ""
+				}), /* @__PURE__ */ o("p", { children: e.status === "pending" ? l("pendingReply") : e.text })]
 			}, e.id)) : /* @__PURE__ */ o("p", {
 				className: "chat-empty",
-				children: u("emptyChat")
+				children: l("emptyChat")
 			})
 		})
 	});
 });
-function Re(e) {
-	let { snapshot: t } = e, n = (t) => je(t, e.language), r = t.enabled;
+function tr(e) {
+	let { snapshot: t } = e, n = (t) => sn(t, e.language), r = t.enabled;
 	return /* @__PURE__ */ s("div", {
 		part: "content",
 		className: `wakeword ${e.compact ? "compact" : ""} ${e.showChat ? "with-chat" : ""}`,
@@ -1340,13 +1345,13 @@ function Re(e) {
 						children: /* @__PURE__ */ o("svg", {
 							viewBox: "0 0 24 24",
 							"aria-hidden": "true",
-							children: /* @__PURE__ */ o("path", { d: Ne })
+							children: /* @__PURE__ */ o("path", { d: cn })
 						})
 					}),
 					/* @__PURE__ */ s("div", {
 						part: "status",
 						className: "status",
-						children: [/* @__PURE__ */ o("strong", { children: e.editMode ? n("editorDisabled") : n(Fe[t.phase]) }), t.wakeword && !e.compact ? /* @__PURE__ */ o("small", { children: t.wakeword }) : null]
+						children: [/* @__PURE__ */ o("strong", { children: e.editMode ? n("editorDisabled") : n(un[t.phase]) }), t.wakeword && !e.compact ? /* @__PURE__ */ o("small", { children: t.wakeword }) : null]
 					}),
 					!e.editMode && e.speechEnabled ? /* @__PURE__ */ s("details", {
 						className: "voice-settings",
@@ -1357,12 +1362,12 @@ function Re(e) {
 							children: /* @__PURE__ */ o("svg", {
 								viewBox: "0 0 24 24",
 								"aria-hidden": "true",
-								children: /* @__PURE__ */ o("path", { d: Pe })
+								children: /* @__PURE__ */ o("path", { d: ln })
 							})
 						}), /* @__PURE__ */ o("div", {
 							part: "settings-panel",
 							className: "voice-panel",
-							children: /* @__PURE__ */ o(Ie, {
+							children: /* @__PURE__ */ o(dn, {
 								language: e.language,
 								voiceURI: e.voiceURI,
 								onChange: e.onVoiceChange
@@ -1391,7 +1396,7 @@ function Re(e) {
 				role: "alert",
 				children: t.error
 			}) : null,
-			e.showChat ? /* @__PURE__ */ o(Le, {
+			e.showChat ? /* @__PURE__ */ o(er, {
 				messages: t.chat,
 				language: e.language,
 				maxMessages: e.maxChatMessages
@@ -1413,24 +1418,7 @@ function Re(e) {
 	});
 }
 // src/audio.ts
-var ze = 16e3;
-function Be(e) {
-	let t = new Uint8Array(e.length * 2), n = new DataView(t.buffer);
-	for (let t = 0; t < e.length; t++) {
-		let r = Math.max(-1, Math.min(1, e[t]));
-		n.setInt16(t * 2, Math.round(r < 0 ? r * 32768 : r * 32767), !0);
-	}
-	let r = "";
-	for (let e = 0; e < t.length; e += 32768) r += String.fromCharCode(...t.subarray(e, e + 32768));
-	return btoa(r);
-}
-function Ve(e) {
-	if (!e.length) return 0;
-	let t = 0;
-	for (let n of e) t += n * n;
-	return Math.sqrt(t / e.length);
-}
-var He = class {
+var nr = 16e3, rr = class {
 	maxSamples;
 	chunks = [];
 	count = 0;
@@ -1451,7 +1439,7 @@ var He = class {
 	clear() {
 		this.chunks = [], this.count = 0;
 	}
-}, Ue = class {
+}, ir = class {
 	options;
 	elapsed = 0;
 	speechMs = 0;
@@ -1460,10 +1448,17 @@ var He = class {
 		this.options = e;
 	}
 	push(e) {
-		let t = e.length / ze * 1e3;
-		return this.elapsed += t, Ve(e) >= this.options.threshold ? (this.speechMs += t, this.silence = 0) : this.speechMs >= this.options.minSpeechMs && (this.silence += t), this.elapsed >= this.options.maxRecordMs || this.speechMs >= this.options.minSpeechMs && this.silence >= this.options.silenceMs ? "done" : this.speechMs < this.options.minSpeechMs && this.elapsed >= this.options.noSpeechMs ? "no-speech" : "continue";
+		let t = e.length / nr * 1e3;
+		return this.elapsed += t, function(e) {
+			if (!e.length) return 0;
+			let t = 0;
+			for (let n of e) t += n * n;
+			return Math.sqrt(t / e.length);
+		}(e) >= this.options.threshold ? (this.speechMs += t, this.silence = 0) : this.speechMs >= this.options.minSpeechMs && (this.silence += t), this.elapsed >= this.options.maxRecordMs || this.speechMs >= this.options.minSpeechMs && this.silence >= this.options.silenceMs ? "done" : this.speechMs < this.options.minSpeechMs && this.elapsed >= this.options.noSpeechMs ? "no-speech" : "continue";
 	}
-}, We = class {
+}, 
+// src/parakeet.ts
+ar = class {
 	call;
 	onEvent;
 	onFailure;
@@ -1522,7 +1517,16 @@ var He = class {
 				action: "audio",
 				id: this.id,
 				seq: ++this.seq,
-				pcm: Be(t)
+				pcm: function(e) {
+					let t = new Uint8Array(e.length * 2), n = new DataView(t.buffer);
+					for (let t = 0; t < e.length; t++) {
+						let r = Math.max(-1, Math.min(1, e[t]));
+						n.setInt16(t * 2, Math.round(r < 0 ? r * 32768 : r * 32767), !0);
+					}
+					let r = "";
+					for (let e = 0; e < t.length; e += 32768) r += String.fromCharCode(...t.subarray(e, e + 32768));
+					return btoa(r);
+				}(t)
 			};
 		} else this.stopping && !this.stopSent ? (this.stopSent = !0, e = {
 			action: "stop",
@@ -1551,32 +1555,34 @@ var He = class {
 			id: this.id
 		}).catch(() => {}));
 	}
-}, Ge = Object.defineProperty, Ke = Object.getOwnPropertyDescriptor, qe = Object.getOwnPropertyNames, Je = Object.prototype.hasOwnProperty, Ye = ((e) => typeof c < "u" ? c : typeof Proxy < "u" ? new Proxy(e, { get: (e, t) => (typeof c < "u" ? c : e)[t] }) : e)(function(e) {
+}, 
+// node_modules/onnxruntime-web/dist/ort.wasm.min.mjs
+or = Object.defineProperty, sr = Object.getOwnPropertyDescriptor, cr = Object.getOwnPropertyNames, lr = Object.prototype.hasOwnProperty, ur = ((e) => typeof c < "u" ? c : typeof Proxy < "u" ? new Proxy(e, { get: (e, t) => (typeof c < "u" ? c : e)[t] }) : e)(function(e) {
 	if (typeof c < "u") return c.apply(this, arguments);
 	throw Error("Dynamic require of \"" + e + "\" is not supported");
-}), C = (e, t, n) => () => {
+}), S = (e, t, n) => () => {
 	if (n) throw n[0];
 	try {
 		return e && (t = e(e = 0)), t;
 	} catch (e) {
 		throw n = [e], e;
 	}
-}, Xe = (e, t) => {
-	for (var n in t) Ge(e, n, {
+}, dr = (e, t) => {
+	for (var n in t) or(e, n, {
 		get: t[n],
 		enumerable: !0
 	});
-}, Ze = (e, t, n, r) => {
-	if (t && typeof t == "object" || typeof t == "function") for (let i of qe(t)) !Je.call(e, i) && i !== n && Ge(e, i, {
+}, ei = (e, t, n, r) => {
+	if (t && typeof t == "object" || typeof t == "function") for (let i of cr(t)) !lr.call(e, i) && i !== n && or(e, i, {
 		get: () => t[i],
-		enumerable: !(r = Ke(t, i)) || r.enumerable
+		enumerable: !(r = sr(t, i)) || r.enumerable
 	});
 	return e;
-}, Qe = (e) => Ze(Ge({}, "__esModule", { value: !0 }), e), w, T, $e, et, tt, nt, rt, it = C(() => {
-	w = /* @__PURE__ */ new Map(), T = [], $e = /* @__PURE__ */ new WeakMap(), et = (e, t, n) => {
+}, ti = (e) => ei(or({}, "__esModule", { value: !0 }), e), C, w, ni, ri, ii, ai, oi, si = S(() => {
+	C = /* @__PURE__ */ new Map(), w = [], ni = /* @__PURE__ */ new WeakMap(), ri = (e, t, n) => {
 		if (t && typeof t.init == "function" && typeof t.createInferenceSessionHandler == "function") {
-			let r = w.get(e);
-			if (r === void 0) w.set(e, {
+			let r = C.get(e);
+			if (r === void 0) C.set(e, {
 				backend: t,
 				priority: n
 			});
@@ -1585,17 +1591,17 @@ var He = class {
 				if (r.priority === n && r.backend !== t) throw Error(`cannot register backend "${e}" using priority ${n}`);
 			}
 			if (n >= 0) {
-				let t = T.indexOf(e);
-				t !== -1 && T.splice(t, 1);
-				for (let t = 0; t < T.length; t++) if (w.get(T[t]).priority <= n) {
-					T.splice(t, 0, e);
+				let t = w.indexOf(e);
+				t !== -1 && w.splice(t, 1);
+				for (let t = 0; t < w.length; t++) if (C.get(w[t]).priority <= n) {
+					w.splice(t, 0, e);
 					return;
 				}
-				T.push(e);
+				w.push(e);
 			}
 		} else throw TypeError("not a valid backend");
-	}, tt = async (e) => {
-		let t = w.get(e);
+	}, ii = async (e) => {
+		let t = C.get(e);
 		if (!t) return "backend not found.";
 		if (t.initialized) return t.backend;
 		if (t.aborted) return t.error;
@@ -1603,8 +1609,8 @@ var He = class {
 			let n = !!t.initPromise;
 			try {
 				if (!n) {
-					let n = t.backend, r = $e.get(n);
-					t.initPromise = r ? r.then(async () => n.init(e), async () => n.init(e)) : n.init(e), $e.set(n, t.initPromise);
+					let n = t.backend, r = ni.get(n);
+					t.initPromise = r ? r.then(async () => n.init(e), async () => n.init(e)) : n.init(e), ni.set(n, t.initPromise);
 				}
 				return await t.initPromise, t.initialized = !0, t.backend;
 			} catch (e) {
@@ -1613,24 +1619,24 @@ var He = class {
 				delete t.initPromise;
 			}
 		}
-	}, nt = async (e) => {
-		let t = e.executionProviders || [], n = t.map((e) => typeof e == "string" ? e : e.name), r = n.length === 0 ? T : n, i, a = [], o = /* @__PURE__ */ new Set();
+	}, ai = async (e) => {
+		let t = e.executionProviders || [], n = t.map((e) => typeof e == "string" ? e : e.name), r = n.length === 0 ? w : n, i, a = [], o = /* @__PURE__ */ new Set();
 		for (let e of r) {
-			let t = await tt(e);
+			let t = await ii(e);
 			typeof t == "string" ? a.push({
 				name: e,
 				err: t
-			}) : (i ||= t, i === t && o.add(e));
+			}) : (i ||= t) === t && o.add(e);
 		}
 		if (!i) throw Error(`no available backend found. ERR: ${a.map((e) => `[${e.name}] ${e.err}`).join(", ")}`);
 		for (let { name: e, err: t } of a) n.includes(e) && console.warn(`removing requested execution provider "${e}" from session options because it is not available: ${t}`);
 		let s = t.filter((e) => o.has(typeof e == "string" ? e : e.name));
 		return [i, new Proxy(e, { get: (e, t) => t === "executionProviders" ? s : Reflect.get(e, t) })];
-	}, rt = async () => {
+	}, oi = async () => {
 		let e = [];
-		for (let t of T) {
-			if (typeof w.get(t).backend.createLoraAdapterHandler != "function") continue;
-			let n = await tt(t);
+		for (let t of w) {
+			if (typeof C.get(t).backend.createLoraAdapterHandler != "function") continue;
+			let n = await ii(t);
 			if (typeof n != "string") return n;
 			e.push({
 				name: t,
@@ -1640,16 +1646,16 @@ var He = class {
 		let t = e.length === 0 ? "" : ` ERR: ${e.map((e) => `[${e.name}] ${e.err}`).join(", ")}`;
 		throw Error(`no available backend supports LoRA adapters.${t}`);
 	};
-}), at = C(() => {
-	it();
-}), ot, st = C(() => {
-	ot = "1.31.1";
-}), ct, E, lt = C(() => {
-	st(), ct = "warning", E = {
+}), ci = S(() => {
+	si();
+}), li, ui = S(() => {
+	li = "1.31.1";
+}), di, T, ea = S(() => {
+	ui(), di = "warning", T = {
 		wasm: {},
 		webgl: {},
 		webgpu: {},
-		versions: { common: ot },
+		versions: { common: li },
 		set logLevel(e) {
 			if (e !== void 0) {
 				if (typeof e != "string" || [
@@ -1659,53 +1665,53 @@ var He = class {
 					"error",
 					"fatal"
 				].indexOf(e) === -1) throw Error(`Unsupported logging level: ${e}`);
-				ct = e;
+				di = e;
 			}
 		},
 		get logLevel() {
-			return ct;
+			return di;
 		}
-	}, Object.defineProperty(E, "logLevel", { enumerable: !0 });
-}), D, ut = C(() => {
-	lt(), D = E;
-}), dt, ft, O, k, A, j, pt = C(() => {
-	lt(), dt = (e, t) => {
-		(typeof E.trace > "u" ? !E.wasm.trace : !E.trace) || console.timeStamp(`${e}::ORT::${t}`);
-	}, ft = (e, t) => {
+	}, Object.defineProperty(T, "logLevel", { enumerable: !0 });
+}), E, ta = S(() => {
+	ea(), E = T;
+}), na, ra, D, O, k, A, ia = S(() => {
+	ea(), na = (e, t) => {
+		(typeof T.trace > "u" ? !T.wasm.trace : !T.trace) || console.timeStamp(`${e}::ORT::${t}`);
+	}, ra = (e, t) => {
 		let n = (/* @__PURE__ */ Error()).stack?.split(/\r\n|\r|\n/g) || [], r = !1;
 		for (let i = 0; i < n.length; i++) {
 			if (r && !n[i].includes("TRACE_FUNC")) {
 				let r = `FUNC_${e}::${n[i].trim().split(" ")[1]}`;
-				t && (r += `::${t}`), dt("CPU", r);
+				t && (r += `::${t}`), na("CPU", r);
 				return;
 			}
 			n[i].includes("TRACE_FUNC") && (r = !0);
 		}
+	}, D = (e) => {
+		(typeof T.trace > "u" ? !T.wasm.trace : !T.trace) || ra("BEGIN", e);
 	}, O = (e) => {
-		(typeof E.trace > "u" ? !E.wasm.trace : !E.trace) || ft("BEGIN", e);
+		(typeof T.trace > "u" ? !T.wasm.trace : !T.trace) || ra("END", e);
 	}, k = (e) => {
-		(typeof E.trace > "u" ? !E.wasm.trace : !E.trace) || ft("END", e);
+		(typeof T.trace > "u" ? !T.wasm.trace : !T.trace) || console.time(`ORT::${e}`);
 	}, A = (e) => {
-		(typeof E.trace > "u" ? !E.wasm.trace : !E.trace) || console.time(`ORT::${e}`);
-	}, j = (e) => {
-		(typeof E.trace > "u" ? !E.wasm.trace : !E.trace) || console.timeEnd(`ORT::${e}`);
+		(typeof T.trace > "u" ? !T.wasm.trace : !T.trace) || console.timeEnd(`ORT::${e}`);
 	};
-}), mt, ht = C(() => {
-	it(), pt(), mt = class e {
+}), aa, oa = S(() => {
+	si(), ia(), aa = class e {
 		constructor(e, t) {
 			this.backend = e, this.handler = t;
 		}
 		static async create(t) {
-			if (O(), typeof t != "string" && !(t instanceof Uint8Array)) throw TypeError("Unexpected argument[0]: must be 'path' or 'buffer'.");
-			let n = await rt(), r = await n.createLoraAdapterHandler(t);
-			return k(), new e(n, r);
+			if (D(), typeof t != "string" && !(t instanceof Uint8Array)) throw TypeError("Unexpected argument[0]: must be 'path' or 'buffer'.");
+			let n = await oi(), r = await n.createLoraAdapterHandler(t);
+			return O(), new e(n, r);
 		}
 		async release() {
 			return this.handler.dispose();
 		}
 	};
-}), gt, _t, vt = C(() => {
-	gt = (e, t) => {
+}), sa, ca, la = S(() => {
+	sa = (e, t) => {
 		let n = typeof document < "u" ? document.createElement("canvas") : new OffscreenCanvas(1, 1);
 		n.width = e.dims[3], n.height = e.dims[2];
 		let r = n.getContext("2d");
@@ -1754,7 +1760,7 @@ var He = class {
 			throw Error("toDataURL is not supported");
 		}
 		throw Error("Can not access image data");
-	}, _t = (e, t) => {
+	}, ca = (e, t) => {
 		let n = typeof document < "u" ? document.createElement("canvas").getContext("2d") : new OffscreenCanvas(1, 1).getContext("2d"), r;
 		if (n != null) {
 			let i, a, o;
@@ -1799,8 +1805,8 @@ var He = class {
 		} else throw Error("Can not access image data");
 		return r;
 	};
-}), yt, bt, xt, St, Ct, wt, Tt = C(() => {
-	Nt(), yt = (e, t) => {
+}), ua, da, eo, to, no, ro, io = S(() => {
+	ts(), ua = (e, t) => {
 		if (e === void 0) throw Error("Image buffer must be defined");
 		if (t.height === void 0 || t.width === void 0) throw Error("Image height and width must be defined");
 		if (t.tensorLayout === "NHWC") throw Error("NHWC Tensor layout is not supported yet");
@@ -1829,21 +1835,21 @@ var He = class {
 			i.bias[2],
 			i.bias[3] ?? 0
 		];
-		let s = t.format === void 0 ? "RGBA" : t.format, c = t.tensorFormat !== void 0 && t.tensorFormat !== void 0 ? t.tensorFormat : "RGB", l = n * r, u = c === "RGBA" ? new Float32Array(l * 4) : new Float32Array(l * 3), d = 4, f = 0, p = 1, m = 2, h = 3, g = 0, _ = l, v = l * 2, y = -1;
+		let s = t.format === void 0 ? "RGBA" : t.format, c = t.tensorFormat !== void 0 && t.tensorFormat !== void 0 ? t.tensorFormat : "RGB", l = n * r, u = new Float32Array(c === "RGBA" ? l * 4 : l * 3), d = 4, f = 0, p = 1, m = 2, h = 3, g = 0, _ = l, v = l * 2, y = -1;
 		s === "RGB" && (d = 3, f = 0, p = 1, m = 2, h = -1), c === "RGBA" ? y = l * 3 : c === "RBG" ? (g = 0, v = l, _ = l * 2) : c === "BGR" && (v = 0, _ = l, g = l * 2);
 		for (let t = 0; t < l; t++, f += d, m += d, p += d, h += d) u[g++] = (e[f] + o[0]) / a[0], u[_++] = (e[p] + o[1]) / a[1], u[v++] = (e[m] + o[2]) / a[2], y !== -1 && h !== -1 && (u[y++] = (e[h] + o[3]) / a[3]);
-		return c === "RGBA" ? new N("float32", u, [
+		return c === "RGBA" ? new M("float32", u, [
 			1,
 			4,
 			n,
 			r
-		]) : new N("float32", u, [
+		]) : new M("float32", u, [
 			1,
 			3,
 			n,
 			r
 		]);
-	}, bt = async (e, t) => {
+	}, da = async (e, t) => {
 		let n = typeof HTMLImageElement < "u" && e instanceof HTMLImageElement, r = typeof ImageData < "u" && e instanceof ImageData, i = typeof ImageBitmap < "u" && e instanceof ImageBitmap, a = typeof e == "string", o, s = t ?? {}, c = () => {
 			if (typeof document < "u") return document.createElement("canvas");
 			if (typeof OffscreenCanvas < "u") return new OffscreenCanvas(1, 1);
@@ -1877,7 +1883,7 @@ var He = class {
 			let r = l(n);
 			if (r != null) {
 				let t = e.height, n = e.width;
-				return r.drawImage(e, 0, 0, n, t), o = r.getImageData(0, 0, n, t).data, s.height = t, s.width = n, yt(o, s);
+				return r.drawImage(e, 0, 0, n, t), o = r.getImageData(0, 0, n, t).data, s.height = t, s.width = n, ua(o, s);
 			}
 			throw Error("Can not access image data");
 		} else {
@@ -1888,16 +1894,16 @@ var He = class {
 				a.crossOrigin = "Anonymous", a.src = e, a.onload = () => {
 					r.width = a.width, r.height = a.height, i.drawImage(a, 0, 0, r.width, r.height);
 					let e = i.getImageData(0, 0, r.width, r.height);
-					s.height = r.height, s.width = r.width, t(yt(e.data, s));
+					s.height = r.height, s.width = r.width, t(ua(e.data, s));
 				};
 			});
 			throw Error("Input data provided is not supported - aborted tensor creation");
 		}
-		if (o !== void 0) return yt(o, s);
+		if (o !== void 0) return ua(o, s);
 		throw Error("Input data provided is not supported - aborted tensor creation");
-	}, xt = (e, t) => {
+	}, eo = (e, t) => {
 		let { width: n, height: r, download: i, dispose: a } = t;
-		return new N({
+		return new M({
 			location: "texture",
 			type: "float32",
 			texture: e,
@@ -1910,9 +1916,9 @@ var He = class {
 			download: i,
 			dispose: a
 		});
-	}, St = (e, t) => {
+	}, to = (e, t) => {
 		let { dataType: n, dims: r, download: i, dispose: a } = t;
-		return new N({
+		return new M({
 			location: "gpu-buffer",
 			type: n ?? "float32",
 			gpuBuffer: e,
@@ -1920,9 +1926,9 @@ var He = class {
 			download: i,
 			dispose: a
 		});
-	}, Ct = (e, t) => {
+	}, no = (e, t) => {
 		let { dataType: n, dims: r, download: i, dispose: a } = t;
-		return new N({
+		return new M({
 			location: "ml-tensor",
 			type: n ?? "float32",
 			mlTensor: e,
@@ -1930,14 +1936,14 @@ var He = class {
 			download: i,
 			dispose: a
 		});
-	}, wt = (e, t, n) => new N({
+	}, ro = (e, t, n) => new M({
 		location: "cpu-pinned",
 		type: e,
 		data: t,
 		dims: n ?? [t.length]
 	});
-}), M, Et, Dt, Ot, kt = C(() => {
-	M = /* @__PURE__ */ new Map([
+}), j, ao, oo, so, co = S(() => {
+	j = /* @__PURE__ */ new Map([
 		["float32", Float32Array],
 		["uint8", Uint8Array],
 		["int8", Int8Array],
@@ -1949,7 +1955,7 @@ var He = class {
 		["uint32", Uint32Array],
 		["int4", Uint8Array],
 		["uint4", Uint8Array]
-	]), Et = /* @__PURE__ */ new Map([
+	]), ao = /* @__PURE__ */ new Map([
 		[Float32Array, "float32"],
 		[Uint8Array, "uint8"],
 		[Int8Array, "int8"],
@@ -1958,15 +1964,15 @@ var He = class {
 		[Int32Array, "int32"],
 		[Float64Array, "float64"],
 		[Uint32Array, "uint32"]
-	]), Dt = !1, Ot = () => {
-		if (!Dt) {
-			Dt = !0;
+	]), oo = !1, so = () => {
+		if (!oo) {
+			oo = !0;
 			let e = typeof BigInt64Array < "u" && BigInt64Array.from, t = typeof BigUint64Array < "u" && BigUint64Array.from, n = globalThis.Float16Array, r = typeof n < "u" && n.from;
-			e && (M.set("int64", BigInt64Array), Et.set(BigInt64Array, "int64")), t && (M.set("uint64", BigUint64Array), Et.set(BigUint64Array, "uint64")), r ? (M.set("float16", n), Et.set(n, "float16")) : M.set("float16", Uint16Array);
+			e && (j.set("int64", BigInt64Array), ao.set(BigInt64Array, "int64")), t && (j.set("uint64", BigUint64Array), ao.set(BigUint64Array, "uint64")), r ? (j.set("float16", n), ao.set(n, "float16")) : j.set("float16", Uint16Array);
 		}
 	};
-}), At, jt, Mt = C(() => {
-	Nt(), At = (e) => {
+}), lo, uo, es = S(() => {
+	ts(), lo = (e) => {
 		let t = 1;
 		for (let n = 0; n < e.length; n++) {
 			let r = e[n];
@@ -1975,28 +1981,28 @@ var He = class {
 			t *= r;
 		}
 		return t;
-	}, jt = (e, t) => {
+	}, uo = (e, t) => {
 		switch (e.location) {
-			case "cpu": return new N(e.type, e.data, t);
-			case "cpu-pinned": return new N({
+			case "cpu": return new M(e.type, e.data, t);
+			case "cpu-pinned": return new M({
 				location: "cpu-pinned",
 				data: e.data,
 				type: e.type,
 				dims: t
 			});
-			case "texture": return new N({
+			case "texture": return new M({
 				location: "texture",
 				texture: e.texture,
 				type: e.type,
 				dims: t
 			});
-			case "gpu-buffer": return new N({
+			case "gpu-buffer": return new M({
 				location: "gpu-buffer",
 				gpuBuffer: e.gpuBuffer,
 				type: e.type,
 				dims: t
 			});
-			case "ml-tensor": return new N({
+			case "ml-tensor": return new M({
 				location: "ml-tensor",
 				mlTensor: e.mlTensor,
 				type: e.type,
@@ -2005,14 +2011,14 @@ var He = class {
 			default: throw Error(`tensorReshape: tensor location ${e.location} is not supported`);
 		}
 	};
-}), N, Nt = C(() => {
-	vt(), Tt(), kt(), Mt(), N = class {
+}), M, ts = S(() => {
+	la(), io(), co(), es(), M = class {
 		constructor(e, t, n) {
-			Ot();
+			so();
 			let r, i;
 			if (typeof e == "object" && "location" in e) switch (this.dataLocation = e.location, r = e.type, i = e.dims, e.location) {
 				case "cpu-pinned": {
-					let t = M.get(r);
+					let t = j.get(r);
 					if (!t) throw TypeError(`unsupported type "${r}" to create tensor from pinned buffer`);
 					if (!(e.data instanceof t)) throw TypeError(`buffer should be of type ${t.name}`);
 					this.cpuData = e.data;
@@ -2039,7 +2045,7 @@ var He = class {
 						if (!Array.isArray(t)) throw TypeError("A string tensor's data must be a string array.");
 						a = t;
 					} else {
-						let n = M.get(e);
+						let n = j.get(e);
 						if (n === void 0) throw TypeError(`Unsupported tensor type: ${e}.`);
 						if (Array.isArray(t)) {
 							if (e === "float16" && n === Uint16Array || e === "uint4" || e === "int4") throw TypeError(`Creating a ${e} tensor from number array is not supported. Please use ${n.name} as data.`);
@@ -2059,7 +2065,7 @@ var He = class {
 					else throw TypeError(`Invalid element type of data array: ${t}.`);
 				} else if (e instanceof Uint8ClampedArray) r = "uint8", a = Uint8Array.from(e);
 				else {
-					let t = Et.get(e.constructor);
+					let t = ao.get(e.constructor);
 					if (t === void 0) throw TypeError(`Unsupported type for tensor data: ${e.constructor}.`);
 					r = t, a = e;
 				}
@@ -2067,30 +2073,30 @@ var He = class {
 				else if (!Array.isArray(o)) throw TypeError("A tensor's dims must be a number array");
 				i = o, this.cpuData = a, this.dataLocation = "cpu";
 			}
-			let a = At(i);
+			let a = lo(i);
 			if (this.cpuData && a !== this.cpuData.length && (r !== "uint4" && r !== "int4" || Math.ceil(a / 2) !== this.cpuData.length)) throw Error(`Tensor's size(${a}) does not match data length(${this.cpuData.length}).`);
 			this.type = r, this.dims = i, this.size = a;
 		}
 		static async fromImage(e, t) {
-			return bt(e, t);
+			return da(e, t);
 		}
 		static fromTexture(e, t) {
-			return xt(e, t);
+			return eo(e, t);
 		}
 		static fromGpuBuffer(e, t) {
-			return St(e, t);
+			return to(e, t);
 		}
 		static fromMLTensor(e, t) {
-			return Ct(e, t);
+			return no(e, t);
 		}
 		static fromPinnedBuffer(e, t, n) {
-			return wt(e, t, n);
+			return ro(e, t, n);
 		}
 		toDataURL(e) {
-			return gt(this, e);
+			return sa(this, e);
 		}
 		toImageData(e) {
-			return _t(this, e);
+			return ca(this, e);
 		}
 		get data() {
 			if (this.ensureValid(), !this.cpuData) throw Error("The data is not on CPU. Use `getData()` to download GPU data to CPU, or use `texture` or `gpuBuffer` property to access the GPU data directly.");
@@ -2139,24 +2145,24 @@ var He = class {
 		}
 		reshape(e) {
 			if (this.ensureValid(), this.downloader || this.disposer) throw Error("Cannot reshape a tensor that owns GPU resource.");
-			return jt(this, e);
+			return uo(this, e);
 		}
 	};
-}), P, Pt = C(() => {
-	Nt(), P = N;
-}), Ft, It = C(() => {
-	it(), ht(), Pt(), pt(), Ft = class e {
+}), N, ns = S(() => {
+	ts(), N = M;
+}), rs, is = S(() => {
+	si(), oa(), ns(), ia(), rs = class e {
 		constructor(e, t) {
 			this.handler = e, this.backend = t;
 		}
 		async run(e, t, n) {
-			O(), A("InferenceSession.run");
+			D(), k("InferenceSession.run");
 			let r = {}, i = {};
-			if (typeof e != "object" || !e || e instanceof P || Array.isArray(e)) throw TypeError("'feeds' must be an object that use input names as keys and OnnxValue as corresponding values.");
-			let a = !0;
+			if (typeof e != "object" || !e || e instanceof N || Array.isArray(e)) throw TypeError("'feeds' must be an object that use input names as keys and OnnxValue as corresponding values.");
+			let a = !0, o;
 			if (typeof t == "object") {
 				if (t === null) throw TypeError("Unexpected argument[1]: cannot be null.");
-				if (t instanceof P) throw TypeError("'fetches' cannot be a Tensor");
+				if (t instanceof N) throw TypeError("'fetches' cannot be a Tensor");
 				if (Array.isArray(t)) {
 					if (t.length === 0) throw TypeError("'fetches' cannot be an empty array.");
 					a = !1;
@@ -2171,7 +2177,7 @@ var He = class {
 					let e = !1, o = Object.getOwnPropertyNames(t);
 					for (let n of this.outputNames) if (o.indexOf(n) !== -1) {
 						let i = t[n];
-						(i === null || i instanceof P) && (e = !0, a = !1, r[n] = i);
+						(i === null || i instanceof N) && (e = !0, a = !1, r[n] = i);
 					}
 					if (e) {
 						if (typeof n == "object" && n) i = n;
@@ -2181,11 +2187,10 @@ var He = class {
 			} else if (typeof t < "u") throw TypeError("Unexpected argument[1]: must be 'fetches' or 'options'.");
 			for (let t of this.inputNames) if (typeof e[t] > "u") throw Error(`input '${t}' is missing in 'feeds'.`);
 			if (a) for (let e of this.outputNames) r[e] = null;
-			let o;
 			if (i.activeLoraAdapters !== void 0) {
 				if (!Array.isArray(i.activeLoraAdapters)) throw TypeError("'activeLoraAdapters' must be an array.");
 				o = i.activeLoraAdapters.map((e) => {
-					if (!(e instanceof mt)) throw TypeError("'activeLoraAdapters' must be an array of LoraAdapter objects.");
+					if (!(e instanceof aa)) throw TypeError("'activeLoraAdapters' must be an array of LoraAdapter objects.");
 					if (e.backend !== this.backend) throw Error("LoRA adapter was created by a different backend than the session.");
 					return e.handler;
 				});
@@ -2193,15 +2198,15 @@ var He = class {
 			let s = await this.handler.run(e, r, i, o), c = {};
 			for (let e in s) if (Object.hasOwnProperty.call(s, e)) {
 				let t = s[e];
-				c[e] = t instanceof P ? t : new P(t.type, t.data, t.dims);
+				c[e] = t instanceof N ? t : new N(t.type, t.data, t.dims);
 			}
-			return j("InferenceSession.run"), k(), c;
+			return A("InferenceSession.run"), O(), c;
 		}
 		async release() {
 			return this.handler.dispose();
 		}
 		static async create(t, n, r, i) {
-			O(), A("InferenceSession.create");
+			D(), k("InferenceSession.create");
 			let a, o = {};
 			if (typeof t == "string") {
 				if (a = t, typeof n == "object" && n) o = n;
@@ -2210,22 +2215,22 @@ var He = class {
 				if (a = t, typeof n == "object" && n) o = n;
 				else if (typeof n < "u") throw TypeError("'options' must be an object.");
 			} else if (t instanceof ArrayBuffer || typeof SharedArrayBuffer < "u" && t instanceof SharedArrayBuffer) {
-				let e = t, s = 0, c = t.byteLength;
+				let e = 0, s = t.byteLength;
 				if (typeof n == "object" && n) o = n;
 				else if (typeof n == "number") {
-					if (s = n, !Number.isSafeInteger(s)) throw RangeError("'byteOffset' must be an integer.");
-					if (s < 0 || s >= e.byteLength) throw RangeError(`'byteOffset' is out of range [0, ${e.byteLength}).`);
-					if (c = t.byteLength - s, typeof r == "number") {
-						if (c = r, !Number.isSafeInteger(c)) throw RangeError("'byteLength' must be an integer.");
-						if (c <= 0 || s + c > e.byteLength) throw RangeError(`'byteLength' is out of range (0, ${e.byteLength - s}].`);
+					if (e = n, !Number.isSafeInteger(e)) throw RangeError("'byteOffset' must be an integer.");
+					if (e < 0 || e >= t.byteLength) throw RangeError(`'byteOffset' is out of range [0, ${t.byteLength}).`);
+					if (s = t.byteLength - e, typeof r == "number") {
+						if (s = r, !Number.isSafeInteger(s)) throw RangeError("'byteLength' must be an integer.");
+						if (s <= 0 || e + s > t.byteLength) throw RangeError(`'byteLength' is out of range (0, ${t.byteLength - e}].`);
 						if (typeof i == "object" && i) o = i;
 						else if (typeof i < "u") throw TypeError("'options' must be an object.");
 					} else if (typeof r < "u") throw TypeError("'byteLength' must be a number.");
 				} else if (typeof n < "u") throw TypeError("'options' must be an object.");
-				a = new Uint8Array(e, s, c);
+				a = new Uint8Array(t, e, s);
 			} else throw TypeError("Unexpected argument[0]: must be 'path' or 'buffer'.");
-			let [s, c] = await nt(o), l = await s.createInferenceSessionHandler(a, c);
-			return j("InferenceSession.create"), k(), new e(l, s);
+			let [s, c] = await ai(o), l = await s.createInferenceSessionHandler(a, c);
+			return A("InferenceSession.create"), O(), new e(l, s);
 		}
 		startProfiling() {
 			this.handler.startProfiling();
@@ -2246,35 +2251,35 @@ var He = class {
 			return this.handler.outputMetadata;
 		}
 	};
-}), F, Lt = C(() => {
-	It(), F = Ft;
-}), Rt, zt = C(() => {
-	ht(), Rt = mt;
-}), Bt = C(() => {}), Vt = C(() => {}), Ht = C(() => {}), Ut = C(() => {});
-Xe({}, {
-	InferenceSession: () => F,
-	LoraAdapter: () => Rt,
-	TRACE: () => dt,
-	TRACE_EVENT_BEGIN: () => A,
-	TRACE_EVENT_END: () => j,
-	TRACE_FUNC_BEGIN: () => O,
-	TRACE_FUNC_END: () => k,
-	Tensor: () => P,
-	env: () => D,
-	registerBackend: () => et
+}), P, as = S(() => {
+	is(), P = rs;
+}), os, ss = S(() => {
+	oa(), os = aa;
+}), cs = S(() => {}), ls = S(() => {}), us = S(() => {}), ds = S(() => {});
+dr({}, {
+	InferenceSession: () => P,
+	LoraAdapter: () => os,
+	TRACE: () => na,
+	TRACE_EVENT_BEGIN: () => k,
+	TRACE_EVENT_END: () => A,
+	TRACE_FUNC_BEGIN: () => D,
+	TRACE_FUNC_END: () => O,
+	Tensor: () => N,
+	env: () => E,
+	registerBackend: () => ri
 });
-var I = C(() => {
-	at(), ut(), Lt(), zt(), Pt(), Bt(), Vt(), pt(), Ht(), Ut();
-}), Wt = C(() => {}), Gt = {};
-Xe(Gt, { default: () => Jt });
-var Kt, qt, Jt, Yt = C(() => {
-	er(), z(), un(), Kt = "ort-wasm-proxy-worker", qt = globalThis.self?.name === Kt, qt && (self.onmessage = (e) => {
+var F = S(() => {
+	ci(), ta(), as(), ss(), ns(), cs(), ls(), ia(), us(), ds();
+}), ec = S(() => {}), tc = {};
+dr(tc, { default: () => ic });
+var nc, rc, ic, ac = S(() => {
+	ip(), R(), sl(), nc = "ort-wasm-proxy-worker", (rc = globalThis.self?.name === nc) && (self.onmessage = (e) => {
 		let { type: t, in: n } = e.data;
 		try {
 			switch (t) {
 				case "init-wasm":
-					vn(n.wasm).then(() => {
-						zn(n).then(() => {
+					ru(n.wasm).then(() => {
+						ef(n).then(() => {
 							postMessage({ type: t });
 						}, (e) => {
 							postMessage({
@@ -2291,7 +2296,7 @@ var Kt, qt, Jt, Yt = C(() => {
 					break;
 				case "init-ep": {
 					let { epName: e, env: r } = n;
-					Bn(r, e).then(() => {
+					tf(r, e).then(() => {
 						postMessage({ type: t });
 					}, (e) => {
 						postMessage({
@@ -2302,7 +2307,7 @@ var Kt, qt, Jt, Yt = C(() => {
 					break;
 				}
 				case "copy-from": {
-					let { buffer: e } = n, r = Un(e);
+					let { buffer: e } = n, r = af(e);
 					postMessage({
 						type: t,
 						out: r
@@ -2311,7 +2316,7 @@ var Kt, qt, Jt, Yt = C(() => {
 				}
 				case "create": {
 					let { model: e, options: r } = n;
-					Wn(e, r).then((e) => {
+					of(e, r).then((e) => {
 						postMessage({
 							type: t,
 							out: e
@@ -2325,18 +2330,18 @@ var Kt, qt, Jt, Yt = C(() => {
 					break;
 				}
 				case "release":
-					Gn(n), postMessage({ type: t });
+					sf(n), postMessage({ type: t });
 					break;
 				case "run": {
 					let { sessionId: e, inputIndices: r, inputs: i, outputIndices: a, options: o } = n;
-					Zn(e, r, i, a, Array(a.length).fill(null), o).then((e) => {
+					tp(e, r, i, a, Array(a.length).fill(null), o).then((e) => {
 						e.some((e) => e[3] !== "cpu") ? postMessage({
 							type: t,
 							err: "Proxy does not support non-cpu tensor location."
 						}) : postMessage({
 							type: t,
 							out: e
-						}, $n([...i, ...e]));
+						}, rp([...i, ...e]));
 					}, (e) => {
 						postMessage({
 							type: t,
@@ -2345,7 +2350,7 @@ var Kt, qt, Jt, Yt = C(() => {
 					});
 					break;
 				}
-				case "end-profiling": Qn(n), postMessage({ type: t });
+				case "end-profiling": np(n), postMessage({ type: t });
 			}
 		} catch (e) {
 			postMessage({
@@ -2353,54 +2358,52 @@ var Kt, qt, Jt, Yt = C(() => {
 				err: e
 			});
 		}
-	}), Jt = qt ? null : (e) => new Worker(e ?? L, {
+	}), ic = rc ? null : (e) => new Worker(e ?? I, {
 		type: "module",
-		name: Kt
+		name: nc
 	});
-}), Xt, Zt, Qt, L, $t, en, tn, nn, rn, an, on, sn, cn, ln, un = C(() => {
-	Wt(), Xt = typeof location > "u" ? void 0 : location.origin, Zt = import.meta.url > "file:" && import.meta.url < "file;", Qt = () => Zt ? new URL(new URL("ort.wasm.min.mjs", import.meta.url).href, Xt).href : import.meta.url, L = Qt(), $t = () => {
-		if (L && !L.startsWith("blob:")) return L.substring(0, L.lastIndexOf("/") + 1);
-	}, en = (e, t) => {
+}), oc, sc, cc, I, lc, uc, dc, el, tl, nl, rl, il, al, ol, sl = S(() => {
+	ec(), oc = typeof location > "u" ? void 0 : location.origin, sc = import.meta.url > "file:" && import.meta.url < "file;", cc = () => sc ? new URL(new URL("ort.wasm.min.mjs", import.meta.url).href, oc).href : import.meta.url, I = cc(), lc = () => {
+		if (I && !I.startsWith("blob:")) return I.substring(0, I.lastIndexOf("/") + 1);
+	}, uc = (e, t) => {
 		try {
-			let n = t ?? L;
-			return (n ? new URL(e, n) : new URL(e)).origin === Xt;
+			let n = t ?? I;
+			return (n ? new URL(e, n) : new URL(e)).origin === oc;
 		} catch {
 			return !1;
 		}
-	}, tn = (e, t) => {
-		let n = t ?? L;
+	}, dc = (e, t) => {
+		let n = t ?? I;
 		try {
 			return (n ? new URL(e, n) : new URL(e)).href;
-		} catch {
-			return;
-		}
-	}, nn = (e, t) => `${t ?? "./"}${e}`, rn = async (e) => {
+		} catch {}
+	}, el = (e, t) => `${t ?? "./"}${e}`, tl = async (e) => {
 		let t = await (await fetch(e, { credentials: "same-origin" })).blob();
 		return URL.createObjectURL(t);
-	}, an = async (e) => (await import(
+	}, nl = async (e) => (await import(
 		/*webpackIgnore:true*/
 		/*@vite-ignore*/
 		e
-)).default, on = (Yt(), Qe(Gt)).default, sn = async () => {
-		if (!L) throw Error("Failed to load proxy worker: cannot determine the script source URL.");
-		if (en(L)) return [void 0, on()];
-		let e = await rn(L);
-		return [e, on(e)];
-	}, cn = void 0, ln = async (e, t, n, r) => {
-		let i = cn && !(e || t);
+)).default, rl = (ac(), ti(tc)).default, il = async () => {
+		if (!I) throw Error("Failed to load proxy worker: cannot determine the script source URL.");
+		if (uc(I)) return [void 0, rl()];
+		let e = await tl(I);
+		return [e, rl(e)];
+	}, al = void 0, ol = async (e, t, n, r) => {
+		let i = al && !(e || t);
 		if (i) {
-			if (L) i = en(L) || r && !n;
+			if (I) i = uc(I) || r && !n;
 			else if (r && !n) i = !0;
 			else throw Error("cannot determine the script source URL.");
 		}
-		if (i) return [void 0, cn];
+		if (i) return [void 0, al];
 		{
-			let r = "ort-wasm-simd-threaded.mjs", i = e ?? tn(r, t), a = n && i && !en(i, t), o = a ? await rn(i) : i ?? nn(r, t);
-			return [a ? o : void 0, await an(o)];
+			let r = "ort-wasm-simd-threaded.mjs", i = e ?? dc(r, t), a = n && i && !uc(i, t), o = a ? await tl(i) : i ?? el(r, t);
+			return [a ? o : void 0, await nl(o)];
 		}
 	};
-}), dn, fn, pn, mn, hn, gn, _n, vn, R, z = C(() => {
-	un(), fn = !1, pn = !1, mn = !1, hn = () => {
+}), cl, ll, ul, dl, eu, tu, nu, ru, L, R = S(() => {
+	sl(), dl = ul = ll = !1, eu = () => {
 		if (typeof SharedArrayBuffer > "u") return !1;
 		try {
 			return typeof MessageChannel < "u" && new MessageChannel().port1.postMessage(new SharedArrayBuffer(1)), WebAssembly.validate(new Uint8Array([
@@ -2445,7 +2448,7 @@ var Kt, qt, Jt, Yt = C(() => {
 		} catch {
 			return !1;
 		}
-	}, gn = () => {
+	}, tu = () => {
 		try {
 			return WebAssembly.validate(new Uint8Array([
 				0,
@@ -2502,7 +2505,7 @@ var Kt, qt, Jt, Yt = C(() => {
 		} catch {
 			return !1;
 		}
-	}, _n = () => {
+	}, nu = () => {
 		try {
 			return WebAssembly.validate(new Uint8Array([
 				0,
@@ -2549,20 +2552,20 @@ var Kt, qt, Jt, Yt = C(() => {
 		} catch {
 			return !1;
 		}
-	}, vn = async (e) => {
-		if (fn) return Promise.resolve();
-		if (pn) throw Error("multiple calls to 'initializeWebAssembly()' detected.");
-		if (mn) throw Error("previous call to 'initializeWebAssembly()' failed.");
-		pn = !0;
+	}, ru = async (e) => {
+		if (ll) return Promise.resolve();
+		if (ul) throw Error("multiple calls to 'initializeWebAssembly()' detected.");
+		if (dl) throw Error("previous call to 'initializeWebAssembly()' failed.");
+		ul = !0;
 		let t = e.initTimeout, n = e.numThreads;
 		if (e.simd !== !1) {
 			if (e.simd === "relaxed") {
-				if (!_n()) throw Error("Relaxed WebAssembly SIMD is not supported in the current environment.");
-			} else if (!gn()) throw Error("WebAssembly SIMD is not supported in the current environment.");
+				if (!nu()) throw Error("Relaxed WebAssembly SIMD is not supported in the current environment.");
+			} else if (!tu()) throw Error("WebAssembly SIMD is not supported in the current environment.");
 		}
-		let r = hn();
+		let r = eu();
 		n > 1 && !r && (typeof self < "u" && !self.crossOriginIsolated && console.warn("env.wasm.numThreads is set to " + n + ", but this will not work unless you enable crossOriginIsolated mode. See https://web.dev/cross-origin-isolation-guide/ for more info."), console.warn("WebAssembly multi-threading is not supported in the current environment. Falling back to single-threading."), e.numThreads = n = 1);
-		let i = e.wasmPaths, a = typeof i == "string" ? i : void 0, o = i?.mjs, s = o?.href ?? o, c = i?.wasm, l = c?.href ?? c, u = e.wasmBinary, [d, f] = await ln(s, a, n > 1, !!u || !!l), p = !1, m = [];
+		let i = e.wasmPaths, a = typeof i == "string" ? i : void 0, o = i?.mjs, s = o?.href ?? o, c = i?.wasm, l = c?.href ?? c, u = e.wasmBinary, [d, f] = await ol(s, a, n > 1, !!u || !!l), p = !1, m = [];
 		if (t > 0 && m.push(new Promise((e) => {
 			setTimeout(() => {
 				p = !0, e();
@@ -2573,37 +2576,37 @@ var Kt, qt, Jt, Yt = C(() => {
 			else if (l || a) r.locateFile = (e) => l ?? a + e;
 			else if (s && s.indexOf("blob:") !== 0) r.locateFile = (e) => new URL(e, s).href;
 			else if (d) {
-				let e = $t();
+				let e = lc();
 				e && (r.locateFile = (t) => e + t);
 			}
 			f(r).then((t) => {
-				pn = !1, fn = !0, dn = t, e(), d && URL.revokeObjectURL(d);
+				ul = !1, ll = !0, cl = t, e(), d && URL.revokeObjectURL(d);
 			}, (e) => {
-				pn = !1, mn = !0, t(e);
+				ul = !1, dl = !0, t(e);
 			});
 		})), await Promise.race(m), p) throw Error(`WebAssembly backend initializing failed due to timeout: ${t}ms`);
-	}, R = () => {
-		if (fn && dn) return dn;
+	}, L = () => {
+		if (ll && cl) return cl;
 		throw Error("WebAssembly is not initialized yet.");
 	};
-}), B, yn, V, bn = C(() => {
-	z(), B = (e, t) => {
-		let n = R(), r = n.lengthBytesUTF8(e) + 1, i = n._malloc(r);
+}), z, iu, B, au = S(() => {
+	R(), z = (e, t) => {
+		let n = L(), r = n.lengthBytesUTF8(e) + 1, i = n._malloc(r);
 		return n.stringToUTF8(e, i, r), t.push(i), i;
-	}, yn = (e, t, n, r) => {
+	}, iu = (e, t, n, r) => {
 		if (typeof e == "object" && e) {
 			if (n.has(e)) throw Error("Circular reference in options");
 			n.add(e);
 		}
 		Object.entries(e).forEach(([e, i]) => {
 			let a = t ? t + e : e;
-			if (typeof i == "object") yn(i, a + ".", n, r);
+			if (typeof i == "object") iu(i, a + ".", n, r);
 			else if (typeof i == "string" || typeof i == "number") r(a, i.toString());
 			else if (typeof i == "boolean") r(a, i ? "1" : "0");
 			else throw Error(`Can't handle extra config type: ${typeof i}`);
 		});
-	}, V = (e) => {
-		let t = R(), n = t.stackSave();
+	}, B = (e) => {
+		let t = L(), n = t.stackSave();
 		try {
 			let n = t.PTR_SIZE, r = t.stackAlloc(2 * n);
 			t._OrtGetLastError(r, r + n);
@@ -2613,9 +2616,9 @@ var Kt, qt, Jt, Yt = C(() => {
 			t.stackRestore(n);
 		}
 	};
-}), xn, Sn = C(() => {
-	z(), bn(), xn = (e, t) => {
-		let n = R(), r = 0, i = [], a = e || {};
+}), ou, su = S(() => {
+	R(), au(), ou = (e, t) => {
+		let n = L(), r = 0, i = [], a = e || {};
 		try {
 			if (e?.logSeverityLevel === void 0) a.logSeverityLevel = 2;
 			else if (typeof e.logSeverityLevel != "number" || !Number.isInteger(e.logSeverityLevel) || e.logSeverityLevel < 0 || e.logSeverityLevel > 4) throw Error(`log severity level is not valid: ${e.logSeverityLevel}`);
@@ -2623,18 +2626,18 @@ var Kt, qt, Jt, Yt = C(() => {
 			else if (typeof e.logVerbosityLevel != "number" || !Number.isInteger(e.logVerbosityLevel)) throw Error(`log verbosity level is not valid: ${e.logVerbosityLevel}`);
 			e?.terminate === void 0 && (a.terminate = !1);
 			let o = 0;
-			e?.tag !== void 0 && (o = B(e.tag, i)), r = n._OrtCreateRunOptions(a.logSeverityLevel, a.logVerbosityLevel, !!a.terminate, o), r === 0 && V("Can't create run options."), e?.extra !== void 0 && yn(e.extra, "", /* @__PURE__ */ new WeakSet(), (e, t) => {
-				let a = B(e, i), o = B(t, i);
-				n._OrtAddRunConfigEntry(r, a, o) !== 0 && V(`Can't set a run config entry: ${e} - ${t}.`);
+			e?.tag !== void 0 && (o = z(e.tag, i)), (r = n._OrtCreateRunOptions(a.logSeverityLevel, a.logVerbosityLevel, !!a.terminate, o)) === 0 && B("Can't create run options."), e?.extra !== void 0 && iu(e.extra, "", /* @__PURE__ */ new WeakSet(), (e, t) => {
+				let a = z(e, i), o = z(t, i);
+				n._OrtAddRunConfigEntry(r, a, o) !== 0 && B(`Can't set a run config entry: ${e} - ${t}.`);
 			});
-			for (let e of t) n._OrtRunOptionsAddActiveLoraAdapter(r, e) !== 0 && V("Can't add an active LoRA adapter.");
+			for (let e of t) n._OrtRunOptionsAddActiveLoraAdapter(r, e) !== 0 && B("Can't add an active LoRA adapter.");
 			return [r, i];
 		} catch (e) {
 			throw r !== 0 && n._OrtReleaseRunOptions(r), i.forEach((e) => n._free(e)), e;
 		}
 	};
-}), Cn, wn, Tn, H, En, Dn, On = C(() => {
-	z(), bn(), Cn = (e) => {
+}), cu, lu, uu, V, du, ed, td = S(() => {
+	R(), au(), cu = (e) => {
 		switch (e) {
 			case "disabled": return 0;
 			case "basic": return 1;
@@ -2643,28 +2646,28 @@ var Kt, qt, Jt, Yt = C(() => {
 			case "all": return 99;
 			default: throw Error(`unsupported graph optimization level: ${e}`);
 		}
-	}, wn = (e) => {
+	}, lu = (e) => {
 		switch (e) {
 			case "sequential": return 0;
 			case "parallel": return 1;
 			default: throw Error(`unsupported execution mode: ${e}`);
 		}
-	}, Tn = (e) => {
+	}, uu = (e) => {
 		e.extra ||= {}, e.extra.session || (e.extra.session = {});
 		let t = e.extra.session;
 		t.use_ort_model_bytes_directly ||= "1", e.executionProviders && e.executionProviders.some((e) => (typeof e == "string" ? e : e.name) === "webgpu") && (e.enableMemPattern = !1);
-	}, H = (e, t, n, r) => {
-		let i = B(t, r), a = B(n, r);
-		R()._OrtAddSessionConfigEntry(e, i, a) !== 0 && V(`Can't set a session config entry: ${t} - ${n}.`);
-	}, En = async (e, t, n) => {
+	}, V = (e, t, n, r) => {
+		let i = z(t, r), a = z(n, r);
+		L()._OrtAddSessionConfigEntry(e, i, a) !== 0 && B(`Can't set a session config entry: ${t} - ${n}.`);
+	}, du = async (e, t, n) => {
 		let r = t.executionProviders;
 		for (let t of r) {
 			let r = typeof t == "string" ? t : t.name, i = [];
 			switch (r) {
 				case "webnn":
-					if (r = "WEBNN", H(e, "session.disable_quant_qdq", "1", n), H(e, "session.disable_qdq_constant_folding", "1", n), typeof t != "string") {
+					if (r = "WEBNN", V(e, "session.disable_quant_qdq", "1", n), V(e, "session.disable_qdq_constant_folding", "1", n), typeof t != "string") {
 						let r = t?.deviceType;
-						r && H(e, "deviceType", r, n);
+						r && V(e, "deviceType", r, n);
 					}
 					break;
 				case "webgpu":
@@ -2672,7 +2675,7 @@ var Kt, qt, Jt, Yt = C(() => {
 						let r = t;
 						if (r?.preferredLayout) {
 							if (r.preferredLayout !== "NCHW" && r.preferredLayout !== "NHWC") throw Error(`preferredLayout must be either 'NCHW' or 'NHWC': ${r.preferredLayout}`);
-							H(e, "preferredLayout", r.preferredLayout, n);
+							V(e, "preferredLayout", r.preferredLayout, n);
 						}
 					}
 					break;
@@ -2680,46 +2683,45 @@ var Kt, qt, Jt, Yt = C(() => {
 				case "cpu": continue;
 				default: throw Error(`not supported execution provider: ${r}`);
 			}
-			let a = i.length, o = 0, s = 0;
+			let a = i.length, o = 0, s = 0, c;
 			if (a > 0) {
-				o = R()._malloc(a * R().PTR_SIZE), n.push(o), s = R()._malloc(a * R().PTR_SIZE), n.push(s);
-				for (let e = 0; e < a; e++) R().setValue(o + e * R().PTR_SIZE, i[e][0], "*"), R().setValue(s + e * R().PTR_SIZE, i[e][1], "*");
+				o = L()._malloc(a * L().PTR_SIZE), n.push(o), s = L()._malloc(a * L().PTR_SIZE), n.push(s);
+				for (let e = 0; e < a; e++) L().setValue(o + e * L().PTR_SIZE, i[e][0], "*"), L().setValue(s + e * L().PTR_SIZE, i[e][1], "*");
 			}
-			let c;
 			{
-				let t = B(r, n);
-				c = await R()._OrtAppendExecutionProvider(e, t, o, s, a);
+				let t = z(r, n);
+				c = await L()._OrtAppendExecutionProvider(e, t, o, s, a);
 			}
-			c !== 0 && V(`Can't append execution provider: ${r}.`);
+			c !== 0 && B(`Can't append execution provider: ${r}.`);
 		}
-	}, Dn = async (e) => {
-		let t = R(), n = 0, r = [], i = e || {};
-		Tn(i);
+	}, ed = async (e) => {
+		let t = L(), n = 0, r = [], i = e || {};
+		uu(i);
 		try {
-			let e = Cn(i.graphOptimizationLevel ?? "all"), a = wn(i.executionMode ?? "sequential"), o = typeof i.logId == "string" ? B(i.logId, r) : 0, s = i.logSeverityLevel ?? 2;
+			let e = cu(i.graphOptimizationLevel ?? "all"), a = lu(i.executionMode ?? "sequential"), o = typeof i.logId == "string" ? z(i.logId, r) : 0, s = i.logSeverityLevel ?? 2;
 			if (!Number.isInteger(s) || s < 0 || s > 4) throw Error(`log severity level is not valid: ${s}`);
 			let c = i.logVerbosityLevel ?? 0;
 			if (!Number.isInteger(c) || c < 0 || c > 4) throw Error(`log verbosity level is not valid: ${c}`);
-			let l = typeof i.optimizedModelFilePath == "string" ? B(i.optimizedModelFilePath, r) : 0;
-			if (n = t._OrtCreateSessionOptions(e, !!i.enableCpuMemArena, !!i.enableMemPattern, a, !!i.enableProfiling, 0, o, s, c, l), n === 0 && V("Can't create session options."), i.executionProviders && await En(n, i, r), i.enableGraphCapture !== void 0) {
+			let l = typeof i.optimizedModelFilePath == "string" ? z(i.optimizedModelFilePath, r) : 0;
+			if ((n = t._OrtCreateSessionOptions(e, !!i.enableCpuMemArena, !!i.enableMemPattern, a, !!i.enableProfiling, 0, o, s, c, l)) === 0 && B("Can't create session options."), i.executionProviders && await du(n, i, r), i.enableGraphCapture !== void 0) {
 				if (typeof i.enableGraphCapture != "boolean") throw Error(`enableGraphCapture must be a boolean value: ${i.enableGraphCapture}`);
-				H(n, "enableGraphCapture", i.enableGraphCapture.toString(), r);
+				V(n, "enableGraphCapture", i.enableGraphCapture.toString(), r);
 			}
 			if (i.freeDimensionOverrides) for (let [e, a] of Object.entries(i.freeDimensionOverrides)) {
 				if (typeof e != "string") throw Error(`free dimension override name must be a string: ${e}`);
 				if (typeof a != "number" || !Number.isInteger(a) || a < 0) throw Error(`free dimension override value must be a non-negative integer: ${a}`);
-				let i = B(e, r);
-				t._OrtAddFreeDimensionOverride(n, i, a) !== 0 && V(`Can't set a free dimension override: ${e} - ${a}.`);
+				let i = z(e, r);
+				t._OrtAddFreeDimensionOverride(n, i, a) !== 0 && B(`Can't set a free dimension override: ${e} - ${a}.`);
 			}
-			return i.extra !== void 0 && yn(i.extra, "", /* @__PURE__ */ new WeakSet(), (e, t) => {
-				H(n, e, t, r);
+			return i.extra !== void 0 && iu(i.extra, "", /* @__PURE__ */ new WeakSet(), (e, t) => {
+				V(n, e, t, r);
 			}), [n, r];
 		} catch (e) {
-			throw n !== 0 && t._OrtReleaseSessionOptions(n) !== 0 && V("Can't release session options."), r.forEach((e) => t._free(e)), e;
+			throw n !== 0 && t._OrtReleaseSessionOptions(n) !== 0 && B("Can't release session options."), r.forEach((e) => t._free(e)), e;
 		}
 	};
-}), U, kn, W, An, jn, Mn, Nn, Pn, Fn = C(() => {
-	U = (e) => {
+}), H, nd, U, rd, id, ad, od, sd, cd = S(() => {
+	H = (e) => {
 		switch (e) {
 			case "int8": return 3;
 			case "uint8": return 2;
@@ -2738,7 +2740,7 @@ var Kt, qt, Jt, Yt = C(() => {
 			case "uint4": return 21;
 			default: throw Error(`unsupported data type: ${e}`);
 		}
-	}, kn = (e) => {
+	}, nd = (e) => {
 		switch (e) {
 			case 3: return "int8";
 			case 2: return "uint8";
@@ -2757,7 +2759,7 @@ var Kt, qt, Jt, Yt = C(() => {
 			case 21: return "uint4";
 			default: throw Error(`unsupported data type: ${e}`);
 		}
-	}, W = (e, t) => {
+	}, U = (e, t) => {
 		let n = [
 			-1,
 			4,
@@ -2784,7 +2786,7 @@ var Kt, qt, Jt, Yt = C(() => {
 			.5
 		][e], r = typeof t == "number" ? t : t.reduce((e, t) => e * t, 1);
 		return n > 0 ? Math.ceil(r * n) : void 0;
-	}, An = (e) => {
+	}, rd = (e) => {
 		switch (e) {
 			case "float16": return typeof Float16Array < "u" ? Float16Array : Uint16Array;
 			case "float32": return Float32Array;
@@ -2800,7 +2802,7 @@ var Kt, qt, Jt, Yt = C(() => {
 			case "uint64": return BigUint64Array;
 			default: throw Error(`unsupported type: ${e}`);
 		}
-	}, jn = (e) => {
+	}, id = (e) => {
 		switch (e) {
 			case "verbose": return 0;
 			case "info": return 1;
@@ -2809,7 +2811,7 @@ var Kt, qt, Jt, Yt = C(() => {
 			case "fatal": return 4;
 			default: throw Error(`unsupported logging level: ${e}`);
 		}
-	}, Mn = (e) => e === "float32" || e === "float16" || e === "int32" || e === "int64" || e === "uint32" || e === "uint8" || e === "bool" || e === "uint4" || e === "int4", Nn = (e) => e === "float32" || e === "float16" || e === "int32" || e === "int64" || e === "uint32" || e === "uint64" || e === "int8" || e === "uint8" || e === "bool" || e === "uint4" || e === "int4", Pn = (e) => {
+	}, ad = (e) => e === "float32" || e === "float16" || e === "int32" || e === "int64" || e === "uint32" || e === "uint8" || e === "bool" || e === "uint4" || e === "int4", od = (e) => e === "float32" || e === "float16" || e === "int32" || e === "int64" || e === "uint32" || e === "uint64" || e === "int8" || e === "uint8" || e === "bool" || e === "uint4" || e === "int4", sd = (e) => {
 		switch (e) {
 			case "none": return 0;
 			case "cpu": return 1;
@@ -2820,13 +2822,13 @@ var Kt, qt, Jt, Yt = C(() => {
 			default: throw Error(`unsupported data location: ${e}`);
 		}
 	};
-}), In, Ln = C(() => {
-	Wt(), In = async (e) => {
+}), ld, ud = S(() => {
+	ec(), ld = async (e) => {
 		if (typeof e == "string") {
 			let t = await fetch(e);
 			if (!t.ok) throw Error(`failed to load external data file: ${e}`);
 			let n = t.headers.get("Content-Length"), r = n ? parseInt(n, 10) : 0;
-			if (r < 1073741824) return new Uint8Array(await t.arrayBuffer());
+			if (r < 0x40000000) return new Uint8Array(await t.arrayBuffer());
 			{
 				if (!t.body) throw Error(`failed to load external data file: ${e}, no response body.`);
 				let n = t.body.getReader(), i;
@@ -2853,13 +2855,13 @@ var Kt, qt, Jt, Yt = C(() => {
 		}
 		return e instanceof Blob ? new Uint8Array(await e.arrayBuffer()) : e instanceof Uint8Array ? e : new Uint8Array(e);
 	};
-}), Rn, zn, Bn, G, Vn, Hn, Un, Wn, Gn, Kn, qn, K, Jn, Yn, Xn, Zn, Qn, $n, er = C(() => {
-	I(), Sn(), On(), Fn(), z(), bn(), Ln(), Rn = (e, t) => {
-		R()._OrtInit(e, t) !== 0 && V("Can't initialize onnxruntime.");
-	}, zn = async (e) => {
-		Rn(e.wasm.numThreads, jn(e.logLevel));
-	}, Bn = async (e, t) => {
-		R().asyncInit?.();
+}), dd, ef, tf, W, nf, rf, af, of, sf, cf, lf, G, uf, df, ep, tp, np, rp, ip = S(() => {
+	F(), su(), td(), cd(), R(), au(), ud(), dd = (e, t) => {
+		L()._OrtInit(e, t) !== 0 && B("Can't initialize onnxruntime.");
+	}, ef = async (e) => {
+		dd(e.wasm.numThreads, id(e.logLevel));
+	}, tf = async (e, t) => {
+		L().asyncInit?.();
 		let n = e.webgpu.adapter;
 		if (t === "webgpu") {
 			if (typeof navigator > "u" || !navigator.gpu) throw Error("WebGPU is not supported in current environment");
@@ -2870,28 +2872,28 @@ var Kt, qt, Jt, Yt = C(() => {
 				if (t !== void 0 && t !== "low-power" && t !== "high-performance") throw Error(`Invalid powerPreference setting: "${t}"`);
 				let r = e.webgpu.forceFallbackAdapter;
 				if (r !== void 0 && typeof r != "boolean") throw Error(`Invalid forceFallbackAdapter setting: "${r}"`);
-				if (n = await navigator.gpu.requestAdapter({
+				if (!(n = await navigator.gpu.requestAdapter({
 					powerPreference: t,
 					forceFallbackAdapter: r
-				}), !n) throw Error("Failed to get GPU adapter. You may need to enable flag \"--enable-unsafe-webgpu\" if you are using Chrome.");
+				}))) throw Error("Failed to get GPU adapter. You may need to enable flag \"--enable-unsafe-webgpu\" if you are using Chrome.");
 			}
 		}
 		if (t === "webnn" && (typeof navigator > "u" || !navigator.ml)) throw Error("WebNN is not supported in current environment");
-	}, G = /* @__PURE__ */ new Map(), Vn = (e) => {
-		let t = R(), n = t.stackSave();
+	}, W = /* @__PURE__ */ new Map(), nf = (e) => {
+		let t = L(), n = t.stackSave();
 		try {
 			let n = t.PTR_SIZE, r = t.stackAlloc(2 * n);
-			t._OrtGetInputOutputCount(e, r, r + n) !== 0 && V("Can't get session input/output count.");
+			t._OrtGetInputOutputCount(e, r, r + n) !== 0 && B("Can't get session input/output count.");
 			let i = n === 4 ? "i32" : "i64";
 			return [Number(t.getValue(r, i)), Number(t.getValue(r + n, i))];
 		} finally {
 			t.stackRestore(n);
 		}
-	}, Hn = (e, t) => {
-		let n = R(), r = n.stackSave(), i = 0;
+	}, rf = (e, t) => {
+		let n = L(), r = n.stackSave(), i = 0;
 		try {
 			let r = n.PTR_SIZE, a = n.stackAlloc(2 * r);
-			n._OrtGetInputOutputMetadata(e, t, a, a + r) !== 0 && V("Can't get session input/output metadata.");
+			n._OrtGetInputOutputMetadata(e, t, a, a + r) !== 0 && B("Can't get session input/output metadata.");
 			let o = Number(n.getValue(a, "*"));
 			i = Number(n.getValue(a + r, "*"));
 			let s = n.HEAP32[i / 4];
@@ -2909,20 +2911,20 @@ var Kt, qt, Jt, Yt = C(() => {
 		} finally {
 			n.stackRestore(r), i !== 0 && n._OrtFree(i);
 		}
-	}, Un = (e) => {
-		let t = R(), n = t._malloc(e.byteLength);
+	}, af = (e) => {
+		let t = L(), n = t._malloc(e.byteLength);
 		if (n === 0) throw Error(`Can't create a session. failed to allocate a buffer of size ${e.byteLength}.`);
 		return t.HEAPU8.set(e, n), [n, e.byteLength];
-	}, Wn = async (e, t) => {
-		let n, r, i = R();
-		Array.isArray(e) ? [n, r] = e : e.buffer === i.HEAPU8.buffer ? [n, r] = [e.byteOffset, e.byteLength] : [n, r] = Un(e);
+	}, of = async (e, t) => {
+		let n, r, i = L();
+		Array.isArray(e) ? [n, r] = e : e.buffer === i.HEAPU8.buffer ? [n, r] = [e.byteOffset, e.byteLength] : [n, r] = af(e);
 		let a = 0, o = 0, s = [], c = [], l = [];
 		try {
-			if ([o, s] = await Dn(t), t?.externalData && i.mountExternalData) {
+			if ([o, s] = await ed(t), t?.externalData && i.mountExternalData) {
 				let e = [];
 				for (let n of t.externalData) {
 					let t = typeof n == "string" ? n : n.path, r = typeof n == "string" ? n : n.data;
-					e.push(In(r).then((e) => {
+					e.push(ld(r).then((e) => {
 						i.mountExternalData(t, e);
 					}));
 				}
@@ -2938,11 +2940,11 @@ var Kt, qt, Jt, Yt = C(() => {
 				} else i.currentContext = await i.webnnCreateMLContext();
 				break;
 			}
-			a = await i._OrtCreateSession(n, r, o), i.webgpuOnCreateSession?.(a), a === 0 && V("Can't create a session."), i.jsepOnCreateSession?.(), i.currentContext && (i.webnnRegisterMLContext(a, i.currentContext), i.currentContext = void 0, i.shouldTransferToMLTensor = !0);
-			let [e, u] = Vn(a), d = !!t?.enableGraphCapture, f = [], p = [], m = [], h = [];
+			a = await i._OrtCreateSession(n, r, o), i.webgpuOnCreateSession?.(a), a === 0 && B("Can't create a session."), i.jsepOnCreateSession?.(), i.currentContext && (i.webnnRegisterMLContext(a, i.currentContext), i.currentContext = void 0, i.shouldTransferToMLTensor = !0);
+			let [e, u] = nf(a), d = !!t?.enableGraphCapture, f = [], p = [], m = [], h = [];
 			for (let t = 0; t < e; t++) {
-				let [e, n, r] = Hn(a, t);
-				e === 0 && V("Can't get an input name."), c.push(e);
+				let [e, n, r] = rf(a, t);
+				e === 0 && B("Can't get an input name."), c.push(e);
 				let o = i.UTF8ToString(e);
 				f.push(o), m.push(n === 0 ? {
 					name: o,
@@ -2950,13 +2952,13 @@ var Kt, qt, Jt, Yt = C(() => {
 				} : {
 					name: o,
 					isTensor: !0,
-					type: kn(n),
+					type: nd(n),
 					shape: r
 				});
 			}
 			for (let t = 0; t < u; t++) {
-				let [n, r, o] = Hn(a, t + e);
-				n === 0 && V("Can't get an output name."), l.push(n);
+				let [n, r, o] = rf(a, t + e);
+				n === 0 && B("Can't get an output name."), l.push(n);
 				let s = i.UTF8ToString(n);
 				p.push(s), h.push(r === 0 ? {
 					name: s,
@@ -2964,11 +2966,11 @@ var Kt, qt, Jt, Yt = C(() => {
 				} : {
 					name: s,
 					isTensor: !0,
-					type: kn(r),
+					type: nd(r),
 					shape: o
 				});
 			}
-			return G.set(a, [
+			return W.set(a, [
 				a,
 				c,
 				l,
@@ -2983,43 +2985,43 @@ var Kt, qt, Jt, Yt = C(() => {
 				h
 			];
 		} catch (e) {
-			throw c.forEach((e) => i._OrtFree(e)), l.forEach((e) => i._OrtFree(e)), a !== 0 && i._OrtReleaseSession(a) !== 0 && V("Can't release session."), e;
+			throw c.forEach((e) => i._OrtFree(e)), l.forEach((e) => i._OrtFree(e)), a !== 0 && i._OrtReleaseSession(a) !== 0 && B("Can't release session."), e;
 		} finally {
-			i._free(n), o !== 0 && i._OrtReleaseSessionOptions(o) !== 0 && V("Can't release session options."), s.forEach((e) => i._free(e)), i.unmountExternalData?.();
+			i._free(n), o !== 0 && i._OrtReleaseSessionOptions(o) !== 0 && B("Can't release session options."), s.forEach((e) => i._free(e)), i.unmountExternalData?.();
 		}
-	}, Gn = (e) => {
-		let t = R(), n = G.get(e);
+	}, sf = (e) => {
+		let t = L(), n = W.get(e);
 		if (!n) throw Error(`cannot release session. invalid session id: ${e}`);
 		let [r, i, a, o, s] = n;
-		o && (s && t._OrtClearBoundOutputs(o.handle) !== 0 && V("Can't clear bound outputs."), t._OrtReleaseBinding(o.handle) !== 0 && V("Can't release IO binding.")), t.jsepOnReleaseSession?.(e), t.webnnOnReleaseSession?.(e), t.webgpuOnReleaseSession?.(e), i.forEach((e) => t._OrtFree(e)), a.forEach((e) => t._OrtFree(e)), t._OrtReleaseSession(r) !== 0 && V("Can't release session."), G.delete(e);
-	}, Kn = /* @__PURE__ */ new Map(), qn = 1, K = /* @__PURE__ */ new Map(), Jn = (e) => {
-		let t = R(), n = t._malloc(e.byteLength);
+		o && (s && t._OrtClearBoundOutputs(o.handle) !== 0 && B("Can't clear bound outputs."), t._OrtReleaseBinding(o.handle) !== 0 && B("Can't release IO binding.")), t.jsepOnReleaseSession?.(e), t.webnnOnReleaseSession?.(e), t.webgpuOnReleaseSession?.(e), i.forEach((e) => t._OrtFree(e)), a.forEach((e) => t._OrtFree(e)), t._OrtReleaseSession(r) !== 0 && B("Can't release session."), W.delete(e);
+	}, cf = /* @__PURE__ */ new Map(), lf = 1, G = /* @__PURE__ */ new Map(), uf = (e) => {
+		let t = L(), n = t._malloc(e.byteLength);
 		if (n === 0) throw Error(`Can't create a LoRA adapter. failed to allocate a buffer of size ${e.byteLength}.`);
 		try {
 			t.HEAPU8.set(e, n);
 			let r = t._OrtCreateLoraAdapter(n, e.byteLength);
-			r === 0 && V("Can't create a LoRA adapter.");
-			let i = qn++;
-			return Kn.set(i, r), i;
+			r === 0 && B("Can't create a LoRA adapter.");
+			let i = lf++;
+			return cf.set(i, r), i;
 		} finally {
 			t._free(n);
 		}
-	}, Yn = (e) => {
-		let t = R(), n = Kn.get(e);
+	}, df = (e) => {
+		let t = L(), n = cf.get(e);
 		if (n === void 0) throw Error(`cannot release LoRA adapter. invalid adapter id: ${e}`);
-		if (K.has(e)) throw Error(`cannot release LoRA adapter. the adapter is used by a run in progress. adapter id: ${e}`);
-		t._OrtReleaseLoraAdapter(n) !== 0 && V("Can't release LoRA adapter."), Kn.delete(e);
-	}, Xn = async (e, t, n, r, i, a, o = !1) => {
+		if (G.has(e)) throw Error(`cannot release LoRA adapter. the adapter is used by a run in progress. adapter id: ${e}`);
+		t._OrtReleaseLoraAdapter(n) !== 0 && B("Can't release LoRA adapter."), cf.delete(e);
+	}, ep = async (e, t, n, r, i, a, o = !1) => {
 		if (!e) {
 			t.push(0);
 			return;
 		}
-		let s = R(), c = s.PTR_SIZE, l = e[0], u = e[1], d = e[3], f = d, p, m;
+		let s = L(), c = s.PTR_SIZE, l = e[0], u = e[1], d = e[3], f = d, p, m;
 		if (l === "string" && (d === "gpu-buffer" || d === "ml-tensor")) throw Error("String tensor is not supported on GPU.");
 		if (o && d !== "gpu-buffer") throw Error(`External buffer must be provided for input/output index ${a} when enableGraphCapture is true.`);
 		if (d === "gpu-buffer") {
 			let t = e[2].gpuBuffer;
-			m = W(U(l), u);
+			m = U(H(l), u);
 			{
 				let e = s.jsepRegisterBuffer;
 				if (!e) throw Error("Tensor location \"gpu-buffer\" is not supported without using WebGPU.");
@@ -3027,25 +3029,25 @@ var Kt, qt, Jt, Yt = C(() => {
 			}
 		} else if (d === "ml-tensor") {
 			let t = e[2].mlTensor;
-			m = W(U(l), u);
+			m = U(H(l), u);
 			let n = s.webnnRegisterMLTensor;
 			if (!n) throw Error("Tensor location \"ml-tensor\" is not supported without using WebNN.");
-			p = n(r, t, U(l), u);
+			p = n(r, t, H(l), u);
 		} else {
 			let t = e[2];
 			if (Array.isArray(t)) {
 				m = c * t.length, p = s._malloc(m), n.push(p);
 				for (let e = 0; e < t.length; e++) {
 					if (typeof t[e] != "string") throw TypeError(`tensor data at index ${e} is not a string`);
-					s.setValue(p + e * c, B(t[e], n), "*");
+					s.setValue(p + e * c, z(t[e], n), "*");
 				}
 			} else {
 				let e = s.webnnIsGraphInput, a = s.webnnIsGraphOutput;
 				if (l !== "string" && e && a) {
 					let o = s.UTF8ToString(i);
 					if (e(r, o) || a(r, o)) {
-						let e = U(l);
-						m = W(e, u), f = "ml-tensor";
+						let e = H(l);
+						m = U(e, u), f = "ml-tensor";
 						let n = s.webnnCreateTemporaryTensor, i = s.webnnUploadTensor;
 						if (!n || !i) throw Error("Tensor location \"ml-tensor\" is not supported without using WebNN.");
 						let a = await n(r, e, u);
@@ -3057,13 +3059,13 @@ var Kt, qt, Jt, Yt = C(() => {
 		let h = s.stackSave(), g = s.stackAlloc(4 * u.length);
 		try {
 			u.forEach((e, t) => s.setValue(g + t * c, e, c === 4 ? "i32" : "i64"));
-			let e = s._OrtCreateTensor(U(l), p, m, g, u.length, Pn(f));
-			e === 0 && V(`Can't create tensor for input/output. session=${r}, index=${a}.`), t.push(e);
+			let e = s._OrtCreateTensor(H(l), p, m, g, u.length, sd(f));
+			e === 0 && B(`Can't create tensor for input/output. session=${r}, index=${a}.`), t.push(e);
 		} finally {
 			s.stackRestore(h);
 		}
-	}, Zn = async (e, t, n, r, i, a, o = []) => {
-		let s = R(), c = s.PTR_SIZE, l = G.get(e);
+	}, tp = async (e, t, n, r, i, a, o = []) => {
+		let s = L(), c = s.PTR_SIZE, l = W.get(e);
 		if (!l) throw Error(`cannot run inference. invalid session id: ${e}`);
 		let u = l[0], d = l[1], f = l[2], p = l[3], m = l[4];
 		l[5];
@@ -3071,115 +3073,113 @@ var Kt, qt, Jt, Yt = C(() => {
 		if (o.length > 0) {
 			if (p) throw Error("LoRA adapters are not supported for a session that uses IO binding, e.g. when an output is preferred to be on GPU, or when the WebNN execution provider produces an output.");
 			for (let e of o) {
-				let t = Kn.get(e);
+				let t = cf.get(e);
 				if (t === void 0) throw Error(`cannot run inference. invalid LoRA adapter id: ${e}`);
 				h.push(t);
 			}
 		}
-		let g = t.length, _ = r.length, v = 0, y = [], b = [], x = [], ee = [], te = [], S = s.stackSave(), ne = s.stackAlloc(g * c), re = s.stackAlloc(g * c), ie = s.stackAlloc(_ * c), ae = s.stackAlloc(_ * c);
+		let g = t.length, _ = r.length, v = 0, y = [], b = [], x = [], ee = [], te = [], ne = s.stackSave(), re = s.stackAlloc(g * c), ie = s.stackAlloc(g * c), ae = s.stackAlloc(_ * c), oe = s.stackAlloc(_ * c);
 		try {
-			for (let e of o) K.set(e, (K.get(e) ?? 0) + 1);
-			[v, y] = xn(a, h), A("wasm prepareInputOutputTensor");
-			for (let r = 0; r < g; r++) await Xn(n[r], b, ee, e, d[t[r]], t[r], m);
-			for (let t = 0; t < _; t++) await Xn(i[t], x, ee, e, f[r[t]], g + r[t], m);
-			j("wasm prepareInputOutputTensor");
-			for (let e = 0; e < g; e++) s.setValue(ne + e * c, b[e], "*"), s.setValue(re + e * c, d[t[e]], "*");
-			for (let e = 0; e < _; e++) s.setValue(ie + e * c, x[e], "*"), s.setValue(ae + e * c, f[r[e]], "*");
-			s.jsepOnRunStart?.(u), s.webnnOnRunStart?.(u);
-			let l;
-			l = await s._OrtRun(u, re, ne, g, ae, _, ie, v), l !== 0 && V("failed to call OrtRun().");
-			let S = [], oe = [];
-			A("wasm ProcessOutputTensor");
+			for (let e of o) G.set(e, (G.get(e) ?? 0) + 1);
+			[v, y] = ou(a, h), k("wasm prepareInputOutputTensor");
+			for (let r = 0; r < g; r++) await ep(n[r], b, ee, e, d[t[r]], t[r], m);
+			for (let t = 0; t < _; t++) await ep(i[t], x, ee, e, f[r[t]], g + r[t], m);
+			A("wasm prepareInputOutputTensor");
+			for (let e = 0; e < g; e++) s.setValue(re + e * c, b[e], "*"), s.setValue(ie + e * c, d[t[e]], "*");
+			for (let e = 0; e < _; e++) s.setValue(ae + e * c, x[e], "*"), s.setValue(oe + e * c, f[r[e]], "*");
+			s.jsepOnRunStart?.(u), s.webnnOnRunStart?.(u), await s._OrtRun(u, ie, re, g, oe, _, ae, v) !== 0 && B("failed to call OrtRun().");
+			let l = [], ne = [];
+			k("wasm ProcessOutputTensor");
 			for (let t = 0; t < _; t++) {
-				let n = Number(s.getValue(ie + t * c, "*"));
+				let n = Number(s.getValue(ae + t * c, "*"));
 				if (n === x[t] || te.includes(x[t])) {
-					S.push(i[t]), n !== x[t] && s._OrtReleaseTensor(n) !== 0 && V("Can't release tensor.");
+					l.push(i[t]), n !== x[t] && s._OrtReleaseTensor(n) !== 0 && B("Can't release tensor.");
 					continue;
 				}
-				let a = s.stackSave(), o = s.stackAlloc(4 * c), l = !1, u, d = 0;
+				let a = s.stackSave(), o = s.stackAlloc(4 * c), u = !1, d, f = 0;
 				try {
-					s._OrtGetTensorData(n, o, o + c, o + 2 * c, o + 3 * c) !== 0 && V(`Can't access output tensor data on index ${t}.`);
+					s._OrtGetTensorData(n, o, o + c, o + 2 * c, o + 3 * c) !== 0 && B(`Can't access output tensor data on index ${t}.`);
 					let i = c === 4 ? "i32" : "i64", a = Number(s.getValue(o, i));
-					d = s.getValue(o + c, "*");
-					let f = s.getValue(o + c * 2, "*"), m = Number(s.getValue(o + c * 3, i)), h = [];
-					for (let e = 0; e < m; e++) h.push(Number(s.getValue(f + e * c, i)));
-					s._OrtFree(f) !== 0 && V("Can't free memory for tensor dims.");
-					let g = h.reduce((e, t) => e * t, 1);
-					u = kn(a);
-					let _ = p?.outputPreferredLocations[r[t]];
-					if (u === "string") {
-						if (_ === "gpu-buffer" || _ === "ml-tensor") throw Error("String tensor is not supported on GPU.");
+					f = s.getValue(o + c, "*");
+					let m = s.getValue(o + c * 2, "*"), h = Number(s.getValue(o + c * 3, i)), g = [];
+					for (let e = 0; e < h; e++) g.push(Number(s.getValue(m + e * c, i)));
+					s._OrtFree(m) !== 0 && B("Can't free memory for tensor dims.");
+					let _ = g.reduce((e, t) => e * t, 1);
+					d = nd(a);
+					let v = p?.outputPreferredLocations[r[t]];
+					if (d === "string") {
+						if (v === "gpu-buffer" || v === "ml-tensor") throw Error("String tensor is not supported on GPU.");
 						let e = [];
-						for (let t = 0; t < g; t++) {
-							let n = s.getValue(d + t * c, "*"), r = s.getValue(d + (t + 1) * c, "*"), i = t === g - 1 ? void 0 : r - n;
+						for (let t = 0; t < _; t++) {
+							let n = s.getValue(f + t * c, "*"), r = s.getValue(f + (t + 1) * c, "*"), i = t === _ - 1 ? void 0 : r - n;
 							e.push(s.UTF8ToString(n, i));
 						}
-						S.push([
-							u,
-							h,
+						l.push([
+							d,
+							g,
 							e,
 							"cpu"
 						]);
-					} else if (_ === "gpu-buffer" && g > 0) {
+					} else if (v === "gpu-buffer" && _ > 0) {
 						let e = s.jsepGetBuffer;
 						if (!e) throw Error("preferredLocation \"gpu-buffer\" is not supported without using WebGPU.");
-						let t = e(d), r = W(a, g);
-						if (r === void 0 || !Mn(u)) throw Error(`Unsupported data type: ${u}`);
-						l = !0, S.push([
-							u,
-							h,
+						let t = e(f), r = U(a, _);
+						if (r === void 0 || !ad(d)) throw Error(`Unsupported data type: ${d}`);
+						u = !0, l.push([
+							d,
+							g,
 							{
 								gpuBuffer: t,
-								download: s.jsepCreateDownloader(t, r, u),
+								download: s.jsepCreateDownloader(t, r, d),
 								dispose: () => {
-									s._OrtReleaseTensor(n) !== 0 && V("Can't release tensor.");
+									s._OrtReleaseTensor(n) !== 0 && B("Can't release tensor.");
 								}
 							},
 							"gpu-buffer"
 						]);
-					} else if (_ === "ml-tensor" && g > 0) {
+					} else if (v === "ml-tensor" && _ > 0) {
 						let t = s.webnnEnsureTensor, r = s.webnnIsGraphInputOutputTypeSupported;
 						if (!t || !r) throw Error("preferredLocation \"ml-tensor\" is not supported without using WebNN.");
-						if (W(a, g) === void 0 || !Nn(u)) throw Error(`Unsupported data type: ${u}`);
-						if (!r(e, u, !1)) throw Error(`preferredLocation "ml-tensor" for ${u} output is not supported by current WebNN Context.`);
-						let i = await t(e, d, a, h, !1);
-						l = !0, S.push([
-							u,
-							h,
+						if (U(a, _) === void 0 || !od(d)) throw Error(`Unsupported data type: ${d}`);
+						if (!r(e, d, !1)) throw Error(`preferredLocation "ml-tensor" for ${d} output is not supported by current WebNN Context.`);
+						let i = await t(e, f, a, g, !1);
+						u = !0, l.push([
+							d,
+							g,
 							{
 								mlTensor: i,
-								download: s.webnnCreateMLTensorDownloader(d, u),
+								download: s.webnnCreateMLTensorDownloader(f, d),
 								dispose: () => {
-									s.webnnReleaseTensorId(d), s._OrtReleaseTensor(n);
+									s.webnnReleaseTensorId(f), s._OrtReleaseTensor(n);
 								}
 							},
 							"ml-tensor"
 						]);
-					} else if (_ === "ml-tensor-cpu-output" && g > 0) {
-						let e = s.webnnCreateMLTensorDownloader(d, u)(), t = S.length;
-						l = !0, oe.push((async () => {
+					} else if (v === "ml-tensor-cpu-output" && _ > 0) {
+						let e = s.webnnCreateMLTensorDownloader(f, d)(), t = l.length;
+						u = !0, ne.push((async () => {
 							let r = [t, await e];
-							return s.webnnReleaseTensorId(d), s._OrtReleaseTensor(n), r;
-						})()), S.push([
-							u,
-							h,
+							return s.webnnReleaseTensorId(f), s._OrtReleaseTensor(n), r;
+						})()), l.push([
+							d,
+							g,
 							[],
 							"cpu"
 						]);
 					} else {
-						let e = new (An(u))(g);
-						new Uint8Array(e.buffer, e.byteOffset, e.byteLength).set(s.HEAPU8.subarray(d, d + e.byteLength)), S.push([
-							u,
-							h,
+						let e = new (rd(d))(_);
+						new Uint8Array(e.buffer, e.byteOffset, e.byteLength).set(s.HEAPU8.subarray(f, f + e.byteLength)), l.push([
+							d,
+							g,
 							e,
 							"cpu"
 						]);
 					}
 				} finally {
-					s.stackRestore(a), u === "string" && d && s._free(d), l || s._OrtReleaseTensor(n);
+					s.stackRestore(a), d === "string" && f && s._free(f), u || s._OrtReleaseTensor(n);
 				}
 			}
-			p && !m && (s._OrtClearBoundOutputs(p.handle) !== 0 && V("Can't clear bound outputs."), G.set(e, [
+			p && !m && (s._OrtClearBoundOutputs(p.handle) !== 0 && B("Can't clear bound outputs."), W.set(e, [
 				u,
 				d,
 				f,
@@ -3187,21 +3187,21 @@ var Kt, qt, Jt, Yt = C(() => {
 				m,
 				!1
 			]));
-			for (let [e, t] of await Promise.all(oe)) S[e][2] = t;
-			return j("wasm ProcessOutputTensor"), S;
+			for (let [e, t] of await Promise.all(ne)) l[e][2] = t;
+			return A("wasm ProcessOutputTensor"), l;
 		} finally {
-			s.webnnOnRunEnd?.(u), s.stackRestore(S), b.forEach((e) => s._OrtReleaseTensor(e)), x.forEach((e) => s._OrtReleaseTensor(e)), ee.forEach((e) => s._free(e)), v !== 0 && s._OrtReleaseRunOptions(v), y.forEach((e) => s._free(e));
+			s.webnnOnRunEnd?.(u), s.stackRestore(ne), b.forEach((e) => s._OrtReleaseTensor(e)), x.forEach((e) => s._OrtReleaseTensor(e)), ee.forEach((e) => s._free(e)), v !== 0 && s._OrtReleaseRunOptions(v), y.forEach((e) => s._free(e));
 			for (let e of o) {
-				let t = K.get(e) - 1;
-				t === 0 ? K.delete(e) : K.set(e, t);
+				let t = G.get(e) - 1;
+				t === 0 ? G.delete(e) : G.set(e, t);
 			}
 		}
-	}, Qn = (e) => {
-		let t = R(), n = G.get(e);
+	}, np = (e) => {
+		let t = L(), n = W.get(e);
 		if (!n) throw Error("invalid session id");
 		let r = n[0], i = t._OrtEndProfiling(r);
-		i === 0 && V("Can't get an profile file name."), t._OrtFree(i);
-	}, $n = (e) => {
+		i === 0 && B("Can't get an profile file name."), t._OrtFree(i);
+	}, rp = (e) => {
 		let t = [];
 		for (let n of e) {
 			let e = n[2];
@@ -3209,16 +3209,16 @@ var Kt, qt, Jt, Yt = C(() => {
 		}
 		return t;
 	};
-}), q, J, Y, tr, nr, rr, ir, ar, X, Z, or, sr, cr, lr, ur, dr, fr, pr, mr, hr, gr = C(() => {
-	I(), er(), z(), un(), Ln(), q = () => !!D.wasm.proxy && typeof document < "u", Y = !1, tr = !1, nr = !1, ar = /* @__PURE__ */ new Map(), X = (e, t) => {
-		let n = ar.get(e);
-		n ? n.push(t) : ar.set(e, [t]);
-	}, Z = () => {
-		if (Y || !tr || nr || !J) throw Error("worker not ready");
-	}, or = (e) => {
+}), K, q, J, ap, op, sp, cp, lp, Y, X, up, dp, em, tm, nm, rm, im, am, om, sm, cm = S(() => {
+	F(), ip(), R(), sl(), ud(), K = () => !!E.wasm.proxy && typeof document < "u", op = ap = J = !1, lp = /* @__PURE__ */ new Map(), Y = (e, t) => {
+		let n = lp.get(e);
+		n ? n.push(t) : lp.set(e, [t]);
+	}, X = () => {
+		if (J || !ap || op || !q) throw Error("worker not ready");
+	}, up = (e) => {
 		switch (e.data.type) {
 			case "init-wasm":
-				Y = !1, e.data.err ? (nr = !0, ir[1](e.data.err)) : (tr = !0, ir[0]()), rr &&= (URL.revokeObjectURL(rr), void 0);
+				J = !1, e.data.err ? (op = !0, cp[1](e.data.err)) : (ap = !0, cp[0]()), sp &&= (URL.revokeObjectURL(sp), void 0);
 				break;
 			case "init-ep":
 			case "copy-from":
@@ -3226,66 +3226,65 @@ var Kt, qt, Jt, Yt = C(() => {
 			case "release":
 			case "run":
 			case "end-profiling": {
-				let t = ar.get(e.data.type);
+				let t = lp.get(e.data.type);
 				e.data.err ? t.shift()[1](e.data.err) : t.shift()[0](e.data.out);
-				break;
 			}
 		}
-	}, sr = async () => {
-		if (!tr) {
-			if (Y) throw Error("multiple calls to 'initWasm()' detected.");
-			if (nr) throw Error("previous call to 'initWasm()' failed.");
-			if (Y = !0, q()) return new Promise((e, t) => {
-				J?.terminate(), sn().then(([n, r]) => {
+	}, dp = async () => {
+		if (!ap) {
+			if (J) throw Error("multiple calls to 'initWasm()' detected.");
+			if (op) throw Error("previous call to 'initWasm()' failed.");
+			if (J = !0, K()) return new Promise((e, t) => {
+				q?.terminate(), il().then(([n, r]) => {
 					try {
-						J = r, J.onerror = (e) => t(e), J.onmessage = or, ir = [e, t];
+						q = r, q.onerror = (e) => t(e), q.onmessage = up, cp = [e, t];
 						let i = {
 							type: "init-wasm",
-							in: D
+							in: E
 						};
 						if (!i.in.wasm.wasmPaths && n) {
-							let e = $t();
+							let e = lc();
 							e && (i.in.wasm.wasmPaths = e);
 						}
-						J.postMessage(i), rr = n;
+						q.postMessage(i), sp = n;
 					} catch (e) {
 						t(e);
 					}
 				}, t);
 			});
 			try {
-				await vn(D.wasm), await zn(D), tr = !0;
+				await ru(E.wasm), await ef(E), ap = !0;
 			} catch (e) {
-				throw nr = !0, e;
+				throw op = !0, e;
 			} finally {
-				Y = !1;
+				J = !1;
 			}
 		}
-	}, cr = async (e) => {
-		if (q()) return Z(), new Promise((t, n) => {
-			X("init-ep", [t, n]);
+	}, em = async (e) => {
+		if (K()) return X(), new Promise((t, n) => {
+			Y("init-ep", [t, n]);
 			let r = {
 				type: "init-ep",
 				in: {
 					epName: e,
-					env: D
+					env: E
 				}
 			};
-			J.postMessage(r);
+			q.postMessage(r);
 		});
-		await Bn(D, e);
-	}, lr = async (e) => q() ? (Z(), new Promise((t, n) => {
-		X("copy-from", [t, n]);
+		await tf(E, e);
+	}, tm = async (e) => K() ? (X(), new Promise((t, n) => {
+		Y("copy-from", [t, n]);
 		let r = {
 			type: "copy-from",
 			in: { buffer: e }
 		};
-		J.postMessage(r, [e.buffer]);
-	})) : Un(e), ur = async (e, t) => {
-		if (q()) {
+		q.postMessage(r, [e.buffer]);
+	})) : af(e), nm = async (e, t) => {
+		if (K()) {
 			if (t?.preferredOutputLocation) throw Error("session option \"preferredOutputLocation\" is not supported for proxy.");
-			return Z(), new Promise((n, r) => {
-				X("create", [n, r]);
+			return X(), new Promise((n, r) => {
+				Y("create", [n, r]);
 				let i = {
 					type: "create",
 					in: {
@@ -3293,34 +3292,34 @@ var Kt, qt, Jt, Yt = C(() => {
 						options: { ...t }
 					}
 				}, a = [];
-				e instanceof Uint8Array && a.push(e.buffer), J.postMessage(i, a);
+				e instanceof Uint8Array && a.push(e.buffer), q.postMessage(i, a);
 			});
 		}
-		return Wn(e, t);
-	}, dr = async (e) => {
-		if (q()) return Z(), new Promise((t, n) => {
-			X("release", [t, n]);
+		return of(e, t);
+	}, rm = async (e) => {
+		if (K()) return X(), new Promise((t, n) => {
+			Y("release", [t, n]);
 			let r = {
 				type: "release",
 				in: e
 			};
-			J.postMessage(r);
+			q.postMessage(r);
 		});
-		Gn(e);
-	}, fr = async (e) => {
-		if (q()) throw Error("LoRA adapter is not supported for proxy.");
-		let t = typeof e == "string" ? await In(e) : e;
-		return Jn(t);
-	}, pr = async (e) => {
-		if (q()) throw Error("LoRA adapter is not supported for proxy.");
-		Yn(e);
-	}, mr = async (e, t, n, r, i, a, o) => {
-		if (q()) {
+		sf(e);
+	}, im = async (e) => {
+		if (K()) throw Error("LoRA adapter is not supported for proxy.");
+		let t = typeof e == "string" ? await ld(e) : e;
+		return uf(t);
+	}, am = async (e) => {
+		if (K()) throw Error("LoRA adapter is not supported for proxy.");
+		df(e);
+	}, om = async (e, t, n, r, i, a, o) => {
+		if (K()) {
 			if (o.length > 0) throw Error("LoRA adapter is not supported for proxy.");
 			if (n.some((e) => e[3] !== "cpu")) throw Error("input tensor on GPU is not supported for proxy.");
 			if (i.some((e) => e)) throw Error("pre-allocated output tensor is not supported for proxy.");
-			return Z(), new Promise((i, o) => {
-				X("run", [i, o]);
+			return X(), new Promise((i, o) => {
+				Y("run", [i, o]);
 				let s = n, c = {
 					type: "run",
 					in: {
@@ -3331,32 +3330,32 @@ var Kt, qt, Jt, Yt = C(() => {
 						options: a
 					}
 				};
-				J.postMessage(c, $n(s));
+				q.postMessage(c, rp(s));
 			});
 		}
-		return Zn(e, t, n, r, i, a, o);
-	}, hr = async (e) => {
-		if (q()) return Z(), new Promise((t, n) => {
-			X("end-profiling", [t, n]);
+		return tp(e, t, n, r, i, a, o);
+	}, sm = async (e) => {
+		if (K()) return X(), new Promise((t, n) => {
+			Y("end-profiling", [t, n]);
 			let r = {
 				type: "end-profiling",
 				in: e
 			};
-			J.postMessage(r);
+			q.postMessage(r);
 		});
-		Qn(e);
+		np(e);
 	};
-}), _r, vr = C(() => {
-	I(), gr(), _r = class {
+}), lm, um = S(() => {
+	F(), cm(), lm = class {
 		async loadAdapter(e) {
-			O(), this.adapterId = await fr(e), k();
+			D(), this.adapterId = await im(e), O();
 		}
 		async dispose() {
-			return pr(this.adapterId);
+			return am(this.adapterId);
 		}
 	};
-}), yr, br, xr, Sr = C(() => {
-	I(), vr(), gr(), Fn(), Wt(), Ln(), yr = (e, t) => {
+}), dm, eh, th, nh = S(() => {
+	F(), um(), cm(), cd(), ec(), ud(), dm = (e, t) => {
 		switch (e.location) {
 			case "cpu": return [
 				e.type,
@@ -3378,14 +3377,14 @@ var Kt, qt, Jt, Yt = C(() => {
 			];
 			default: throw Error(`invalid data location: ${e.location} for ${t()}`);
 		}
-	}, br = (e) => {
+	}, eh = (e) => {
 		switch (e[3]) {
-			case "cpu": return new P(e[0], e[2], e[1]);
+			case "cpu": return new N(e[0], e[2], e[1]);
 			case "gpu-buffer": {
 				let t = e[0];
-				if (!Mn(t)) throw Error(`not supported data type: ${t} for deserializing GPU tensor`);
+				if (!ad(t)) throw Error(`not supported data type: ${t} for deserializing GPU tensor`);
 				let { gpuBuffer: n, download: r, dispose: i } = e[2];
-				return P.fromGpuBuffer(n, {
+				return N.fromGpuBuffer(n, {
 					dataType: t,
 					dims: e[1],
 					download: r,
@@ -3394,9 +3393,9 @@ var Kt, qt, Jt, Yt = C(() => {
 			}
 			case "ml-tensor": {
 				let t = e[0];
-				if (!Nn(t)) throw Error(`not supported data type: ${t} for deserializing MLTensor tensor`);
+				if (!od(t)) throw Error(`not supported data type: ${t} for deserializing MLTensor tensor`);
 				let { mlTensor: n, download: r, dispose: i } = e[2];
-				return P.fromMLTensor(n, {
+				return N.fromMLTensor(n, {
 					dataType: t,
 					dims: e[1],
 					download: r,
@@ -3405,22 +3404,22 @@ var Kt, qt, Jt, Yt = C(() => {
 			}
 			default: throw Error(`invalid data location: ${e[3]}`);
 		}
-	}, xr = class {
+	}, th = class {
 		async fetchModelAndCopyToWasmMemory(e) {
-			return lr(await In(e));
+			return tm(await ld(e));
 		}
 		async loadModel(e, t) {
-			O();
+			D();
 			let n;
-			n = typeof e == "string" ? await this.fetchModelAndCopyToWasmMemory(e) : e, [this.sessionId, this.inputNames, this.outputNames, this.inputMetadata, this.outputMetadata] = await ur(n, t), k();
+			n = typeof e == "string" ? await this.fetchModelAndCopyToWasmMemory(e) : e, [this.sessionId, this.inputNames, this.outputNames, this.inputMetadata, this.outputMetadata] = await nm(n, t), O();
 		}
 		async dispose() {
-			return dr(this.sessionId);
+			return rm(this.sessionId);
 		}
 		async run(e, t, n, r = []) {
-			O();
+			D();
 			let i = r.map((e) => {
-				if (!(e instanceof _r)) throw Error("LoRA adapter was not created by the WebAssembly backend.");
+				if (!(e instanceof lm)) throw Error("LoRA adapter was not created by the WebAssembly backend.");
 				return e.adapterId;
 			}), a = [], o = [];
 			Object.entries(e).forEach((e) => {
@@ -3434,69 +3433,68 @@ var Kt, qt, Jt, Yt = C(() => {
 				if (r === -1) throw Error(`invalid output '${t}'`);
 				s.push(n), c.push(r);
 			});
-			let l = a.map((e, t) => yr(e, () => `input "${this.inputNames[o[t]]}"`)), u = s.map((e, t) => e ? yr(e, () => `output "${this.outputNames[c[t]]}"`) : null), d = await mr(this.sessionId, o, l, c, u, n, i), f = {};
-			for (let e = 0; e < d.length; e++) f[this.outputNames[c[e]]] = s[e] ?? br(d[e]);
-			return k(), f;
+			let l = a.map((e, t) => dm(e, () => `input "${this.inputNames[o[t]]}"`)), u = s.map((e, t) => e ? dm(e, () => `output "${this.outputNames[c[t]]}"`) : null), d = await om(this.sessionId, o, l, c, u, n, i), f = {};
+			for (let e = 0; e < d.length; e++) f[this.outputNames[c[e]]] = s[e] ?? eh(d[e]);
+			return O(), f;
 		}
 		startProfiling() {}
 		endProfiling() {
-			hr(this.sessionId);
+			sm(this.sessionId);
 		}
 	};
-}), Cr, wr = C(() => {
-	Cr = (e) => {
+}), rh, ih = S(() => {
+	rh = (e) => {
 		if (e?.epContextDataRead) throw Error("session option \"epContextDataRead\" is not supported by ONNX Runtime Web");
 	};
-}), Tr = {};
-Xe(Tr, {
-	OnnxruntimeWebAssemblyBackend: () => Dr,
-	initializeFlags: () => Er,
-	wasmBackend: () => Or
+}), ah = {};
+dr(ah, {
+	OnnxruntimeWebAssemblyBackend: () => sh,
+	initializeFlags: () => oh,
+	wasmBackend: () => ch
 });
-var Er, Dr, Or, kr = C(() => {
-	I(), vr(), gr(), Sr(), wr(), Er = () => {
-		(typeof D.wasm.initTimeout != "number" || D.wasm.initTimeout < 0) && (D.wasm.initTimeout = 0);
-		let e = D.wasm.simd;
-		if (typeof e != "boolean" && e !== void 0 && e !== "fixed" && e !== "relaxed" && (console.warn(`Property "env.wasm.simd" is set to unknown value "${e}". Reset it to \`false\` and ignore SIMD feature checking.`), D.wasm.simd = !1), typeof D.wasm.proxy != "boolean" && (D.wasm.proxy = !1), typeof D.wasm.trace != "boolean" && (D.wasm.trace = !1), typeof D.wasm.numThreads != "number" || !Number.isInteger(D.wasm.numThreads) || D.wasm.numThreads <= 0) {
-			if (typeof self < "u" && !self.crossOriginIsolated) D.wasm.numThreads = 1;
+var oh, sh, ch, lh = S(() => {
+	F(), um(), cm(), nh(), ih(), oh = () => {
+		(typeof E.wasm.initTimeout != "number" || E.wasm.initTimeout < 0) && (E.wasm.initTimeout = 0);
+		let e = E.wasm.simd;
+		if (typeof e != "boolean" && e !== void 0 && e !== "fixed" && e !== "relaxed" && (console.warn(`Property "env.wasm.simd" is set to unknown value "${e}". Reset it to \`false\` and ignore SIMD feature checking.`), E.wasm.simd = !1), typeof E.wasm.proxy != "boolean" && (E.wasm.proxy = !1), typeof E.wasm.trace != "boolean" && (E.wasm.trace = !1), typeof E.wasm.numThreads != "number" || !Number.isInteger(E.wasm.numThreads) || E.wasm.numThreads <= 0) {
+			if (typeof self < "u" && !self.crossOriginIsolated) E.wasm.numThreads = 1;
 			else {
-				let e = typeof navigator > "u" ? Ye("node:os").cpus().length : navigator.hardwareConcurrency;
-				D.wasm.numThreads = Math.min(4, Math.ceil((e || 1) / 2));
+				let e = typeof navigator > "u" ? ur("node:os").cpus().length : navigator.hardwareConcurrency;
+				E.wasm.numThreads = Math.min(4, Math.ceil((e || 1) / 2));
 			}
 		}
-	}, Dr = class {
+	}, sh = class {
 		async init(e) {
-			Er(), await sr(), await cr(e);
+			oh(), await dp(), await em(e);
 		}
 		async createInferenceSessionHandler(e, t) {
-			Cr(t);
-			let n = new xr();
+			rh(t);
+			let n = new th();
 			return await n.loadModel(e, t), n;
 		}
 		async createLoraAdapterHandler(e) {
-			let t = new _r();
+			let t = new lm();
 			return await t.loadAdapter(e), t;
 		}
-	}, Or = new Dr();
+	}, ch = new sh();
 });
-I(), I(), I();
-var Ar = "1.31.1";
+F(), F(), F();
 {
-	let e = (kr(), Qe(Tr)).wasmBackend;
-	et("cpu", e, 10), et("wasm", e, 10);
+	let e = (lh(), ti(ah)).wasmBackend;
+	ri("cpu", e, 10), ri("wasm", e, 10);
 }
-Object.defineProperty(D.versions, "web", {
-	value: Ar,
+Object.defineProperty(E.versions, "web", {
+	value: "1.31.1",
 	enumerable: !0
 });
 // src/wakeword.ts
-var jr = {
+var uh = {
 	io_broker: "io_broker.onnx",
 	hey_jarvis: "hey_jarvis_v0.1.onnx",
 	alexa: "alexa_v0.1.onnx",
 	hey_mycroft: "hey_mycroft_v0.1.onnx",
 	hey_rhasspy: "hey_rhasspy_v0.1.onnx"
-}, Q = 32, Mr = 76, Nr = 8, Pr = 96, Fr = 16, Ir = class {
+}, Z = 32, dh = 76, eg = 8, tg = 96, ng = 16, rg = class {
 	mel;
 	embedding;
 	classifiers = [];
@@ -3505,7 +3503,7 @@ var jr = {
 	embeddings = [];
 	threshold = .5;
 	async initialize(e) {
-		await this.dispose(), D.wasm.numThreads = 1, D.wasm.proxy = !1, D.wasm.wasmPaths = {
+		await this.dispose(), E.wasm.numThreads = 1, E.wasm.proxy = !1, E.wasm.wasmPaths = {
 			mjs: new URL("wasm/ort-wasm-simd-threaded.mjs", e.assetBase).href,
 			wasm: new URL("wasm/ort-wasm-simd-threaded.wasm", e.assetBase).href
 		}, this.threshold = Math.max(.01, Math.min(1, e.threshold));
@@ -3515,9 +3513,9 @@ var jr = {
 			return new Uint8Array(await n.arrayBuffer());
 		});
 		try {
-			this.mel = await F.create(await t("melspectrogram.onnx")), this.embedding = await F.create(await t("embedding_model.onnx"));
+			this.mel = await P.create(await t("melspectrogram.onnx")), this.embedding = await P.create(await t("embedding_model.onnx"));
 			for (let n of e.names) {
-				let r = jr[n], i = r ? await F.create(await t(r)) : await F.create(await e.getUploadedModel(n));
+				let r = uh[n], i = r ? await P.create(await t(r)) : await P.create(await e.getUploadedModel(n));
 				this.classifiers.push({
 					name: n,
 					session: i
@@ -3530,45 +3528,45 @@ var jr = {
 	}
 	async processAudio(e) {
 		if (!this.mel || !this.embedding || !this.classifiers.length) throw Error("Wake word engine not initialized");
-		let t = Float32Array.from(e, (e) => Math.round(Math.max(-1, Math.min(1, e)) * 32767)), n = (await this.mel.run({ [this.mel.inputNames[0]]: new P("float32", t, [1, t.length]) }))[this.mel.outputNames[0]], r = n.data, i = Number(n.dims[2]);
-		if (!Number.isInteger(i) || r.length < i * Q) throw Error("Unexpected mel model output");
+		let t = Float32Array.from(e, (e) => Math.round(Math.max(-1, Math.min(1, e)) * 32767)), n = (await this.mel.run({ [this.mel.inputNames[0]]: new N("float32", t, [1, t.length]) }))[this.mel.outputNames[0]], r = n.data, i = Number(n.dims[2]);
+		if (!Number.isInteger(i) || r.length < i * Z) throw Error("Unexpected mel model output");
 		for (let e = 0; e < i; e++) {
-			let t = new Float32Array(Q);
-			for (let n = 0; n < Q; n++) t[n] = r[e * Q + n] / 10 + 2;
+			let t = new Float32Array(Z);
+			for (let n = 0; n < Z; n++) t[n] = r[e * Z + n] / 10 + 2;
 			this.melRows.push(t);
 		}
-		for (; this.melProcessed + Mr <= this.melRows.length;) {
+		for (; this.melProcessed + dh <= this.melRows.length;) {
 			let e = /* @__PURE__ */ new Float32Array(2432);
-			for (let t = 0; t < Mr; t++) e.set(this.melRows[this.melProcessed + t], t * Q);
-			let t = (await this.embedding.run({ [this.embedding.inputNames[0]]: new P("float32", e, [
+			for (let t = 0; t < dh; t++) e.set(this.melRows[this.melProcessed + t], t * Z);
+			let t = (await this.embedding.run({ [this.embedding.inputNames[0]]: new N("float32", e, [
 				1,
-				Mr,
-				Q,
+				dh,
+				Z,
 				1
 			]) }))[this.embedding.outputNames[0]].data;
-			if (t.length < Pr) throw Error("Unexpected embedding model output");
-			this.embeddings.push(t.slice(0, Pr)), this.melProcessed += Nr;
+			if (t.length < tg) throw Error("Unexpected embedding model output");
+			this.embeddings.push(t.slice(0, tg)), this.melProcessed += eg;
 		}
-		if (this.melProcessed > Mr) {
-			let e = this.melProcessed - Mr;
+		if (this.melProcessed > dh) {
+			let e = this.melProcessed - dh;
 			this.melRows.splice(0, e), this.melProcessed -= e;
 		}
-		if (this.embeddings.length > 64 && this.embeddings.splice(0, this.embeddings.length - 64), this.embeddings.length < Fr) return {
+		if (this.embeddings.length > 64 && this.embeddings.splice(0, this.embeddings.length - 64), this.embeddings.length < ng) return {
 			detected: !1,
 			confidence: 0,
 			timestamp: Date.now()
 		};
 		let a = /* @__PURE__ */ new Float32Array(1536);
-		for (let e = 0; e < Fr; e++) a.set(this.embeddings[this.embeddings.length - Fr + e], e * Pr);
+		for (let e = 0; e < ng; e++) a.set(this.embeddings[this.embeddings.length - ng + e], e * tg);
 		let o = {
 			name: "",
 			confidence: 0
 		};
 		for (let { name: e, session: t } of this.classifiers) {
-			let n = await t.run({ [t.inputNames[0]]: new P("float32", a, [
+			let n = await t.run({ [t.inputNames[0]]: new N("float32", a, [
 				1,
-				Fr,
-				Pr
+				ng,
+				tg
 			]) }), r = Number(n[t.outputNames[0]].data[0]);
 			r > o.confidence && (o = {
 				name: e,
@@ -3593,19 +3591,20 @@ var jr = {
 		];
 		this.mel = void 0, this.embedding = void 0, this.classifiers = [], this.reset(), await Promise.all(e.filter((e) => !!e).map((e) => e.release()));
 	}
-}, Lr = /* @__PURE__ */ new Set([
+}, 
+// src/processors.ts
+ig = /* @__PURE__ */ new Set([
 	"success",
 	"clarification",
 	"cancelled",
 	"rejected",
 	"error"
 ]);
-function Rr(e) {
+function ag(e) {
 	if (!e || typeof e != "object") throw Error("No response from smart-text2command");
-	let t = e;
-	return !("status" in t) && "message" in t && t.message && typeof t.message == "object" ? t.message : t;
+	return !("status" in e) && "message" in e && e.message && typeof e.message == "object" ? e.message : e;
 }
-var zr = class {
+var og = class {
 	transport;
 	instance;
 	mode;
@@ -3629,7 +3628,7 @@ var zr = class {
 			mode: this.mode
 		};
 		this.clarificationId && (n.clarificationId = this.clarificationId);
-		let r, i;
+		let r, i, a;
 		try {
 			i = await Promise.race([this.transport.sendTo(this.instance, "processText", n), new Promise((e, t) => {
 				r = setTimeout(() => t(/* @__PURE__ */ Error("smart-text2command timed out")), 3e4);
@@ -3639,14 +3638,13 @@ var zr = class {
 		} finally {
 			r && clearTimeout(r);
 		}
-		let a;
 		try {
-			a = Rr(i);
+			a = ag(i);
 		} catch (e) {
 			throw this.clarificationId = "", e;
 		}
 		if (typeof a.error == "string") throw this.clarificationId = "", Error(`smart-text2command: ${a.error}`);
-		if (!Lr.has(a.status) || typeof a.response != "string") throw this.clarificationId = "", Error("Invalid smart-text2command response");
+		if (!ig.has(a.status) || typeof a.response != "string") throw this.clarificationId = "", Error("Invalid smart-text2command response");
 		let o = a.status;
 		if (o === "clarification" && typeof a.clarification?.id != "string") throw this.clarificationId = "", Error("Invalid smart-text2command clarification");
 		return this.clarificationId = o === "clarification" && typeof a.clarification?.id == "string" ? a.clarification.id : "", {
@@ -3654,7 +3652,7 @@ var zr = class {
 			status: o
 		};
 	}
-}, Br = "vis-wakeword", Vr = class {
+}, sg = "vis-wakeword", cg = class {
 	transport;
 	instance;
 	spoken;
@@ -3673,7 +3671,7 @@ var zr = class {
 		try {
 			r = await Promise.race([this.transport.sendTo(this.instance, "ask", {
 				text: t,
-				source: Br,
+				source: sg,
 				spoken: this.spoken
 			}), new Promise((e, t) => {
 				n = setTimeout(() => t(/* @__PURE__ */ Error("assistant timed out")), 12e4);
@@ -3691,12 +3689,12 @@ var zr = class {
 		};
 	}
 };
-function Hr(e, t, n, r, i = !1) {
-	if (e === "smart-text2command") return new zr(t, n, r);
-	if (e === "assistant") return new Vr(t, n, i);
+function lg(e, t, n, r, i = !1) {
+	if (e === "smart-text2command") return new og(t, n, r);
+	if (e === "assistant") return new cg(t, n, i);
 }
 // src/serverSpeech.ts
-var Ur = class {
+var ug = class {
 	audio;
 	url;
 	activity;
@@ -3732,10 +3730,12 @@ var Ur = class {
 	cancel() {
 		++this.generation, this.audio &&= (this.audio.pause(), this.audio.onended = null, this.audio.onerror = null, void 0), this.url && URL.revokeObjectURL(this.url), this.url = void 0, this.activity?.(!1), this.activity = void 0;
 	}
-}, Wr = (e) => {
+}, 
+// src/service.ts
+dg = (e) => {
 	let t = Number(e);
 	return Number.isFinite(t) ? Math.max(1, Math.min(200, Math.floor(t))) : 50;
-}, $ = new class {
+}, Q = new class {
 	createEngine;
 	speech;
 	listeners = /* @__PURE__ */ new Set();
@@ -3768,8 +3768,8 @@ var Ur = class {
 	processor;
 	processorKey = "";
 	speechActive = !1;
-	serverSpeech = new Ur();
-	constructor(e = () => new Ir(), t = new _e()) {
+	serverSpeech = new ug();
+	constructor(e = () => new rg(), t = new it()) {
 		this.createEngine = e, this.speech = t;
 	}
 	subscribe(e) {
@@ -3794,7 +3794,7 @@ var Ur = class {
 		}, this.trimChat());
 	}
 	setChatLimit(e) {
-		this.chatRetentionLimit = Wr(e), this.trimChat();
+		this.chatRetentionLimit = dg(e), this.trimChat();
 	}
 	chatRetentionLimit = 50;
 	trimChat() {
@@ -3838,7 +3838,7 @@ var Ur = class {
 				}
 			}
 			if (n !== this.generation) return;
-			let r = new AudioContext({ sampleRate: ze });
+			let r = new AudioContext({ sampleRate: nr });
 			this.context = r, await r.resume();
 			let i = await navigator.mediaDevices.getUserMedia({ audio: {
 				deviceId: t.microphone ? { ideal: t.microphone } : void 0,
@@ -3846,12 +3846,11 @@ var Ur = class {
 				echoCancellation: !0,
 				noiseSuppression: !0,
 				autoGainControl: !0
-			} });
+			} }), a;
 			if (this.stream = i, n !== this.generation) {
 				i.getTracks().forEach((e) => e.stop()), await r.close();
 				return;
 			}
-			let a;
 			try {
 				a = r.createMediaStreamSource(i);
 			} catch {
@@ -3868,7 +3867,7 @@ var Ur = class {
 				e.pcm && n === this.generation && this.onAudio(new Float32Array(e.pcm));
 			}, a.connect(s), s.connect(r.destination), i.getAudioTracks().forEach((e) => {
 				e.onended = () => void this.disable();
-			}), this.context = r, this.stream = i, this.source = a, this.node = s, this.ring = new He(Math.round(ze * t.ringBufferMs / 1e3)), this.publish({
+			}), this.context = r, this.stream = i, this.source = a, this.node = s, this.ring = new rr(Math.round(nr * t.ringBufferMs / 1e3)), this.publish({
 				enabled: !0,
 				phase: "listening"
 			});
@@ -3938,13 +3937,13 @@ var Ur = class {
 			wakeword: e,
 			text: ""
 		}), n.activationTone && this.tone(880), this.activeAt = Date.now(), this.segments.clear();
-		let r = this.generation, i = n.stripWakeword ? /* @__PURE__ */ new Float32Array() : this.ring?.snapshot() || /* @__PURE__ */ new Float32Array(), a = this.client = new We((e) => t.sendTo(n.parakeet, "live", e), (e) => this.onEvent(e), (e) => this.fail(e));
+		let r = this.generation, i = n.stripWakeword ? /* @__PURE__ */ new Float32Array() : this.ring?.snapshot() || /* @__PURE__ */ new Float32Array(), a = this.client = new ar((e) => t.sendTo(n.parakeet, "live", e), (e) => this.onEvent(e), (e) => this.fail(e));
 		try {
 			if (await a.start(), r !== this.generation || this.client !== a) {
 				await a.cancel();
 				return;
 			}
-			this.vad = new Ue(n), this.publish({ phase: "recording" }), i.length && a.push(i);
+			this.vad = new ir(n), this.publish({ phase: "recording" }), i.length && a.push(i);
 			let e = this.afterWake.splice(0);
 			for (let t of e) this.record(t);
 		} catch (e) {
@@ -4004,7 +4003,7 @@ var Ur = class {
 			});
 			try {
 				let i = `${n.processorType}/${n.processorInstance}/execute/${n.speechEnabled}`;
-				this.processorKey === i && this.processor || (this.processor = Hr(n.processorType, t, n.processorInstance, "execute", n.speechEnabled), this.processorKey = i);
+				this.processorKey === i && this.processor || (this.processor = lg(n.processorType, t, n.processorInstance, "execute", n.speechEnabled), this.processorKey = i);
 				let a = await this.processor.process(e);
 				this.updateChat(r, {
 					text: a.text,
@@ -4052,10 +4051,14 @@ var Ur = class {
 			level: 0
 		});
 	}
-}(), Gr = "\n:host { display:block; width:100%; height:100%; color:inherit; font:inherit; }\n* { box-sizing:border-box; }\n.wakeword { width:100%; height:100%; min-height:0; display:flex; flex-direction:column; padding:var(--wakeword-padding, 16px); background:transparent; color:inherit; font:inherit; text-align:inherit; overflow:auto; }\n.wakeword.with-chat { overflow:hidden; }\n.top { position:relative; display:flex; align-items:center; gap:16px; }\n.mic { width:64px; height:64px; border:0; border-radius:50%; background:color-mix(in srgb, currentColor 12%, transparent); color:inherit; font:inherit; cursor:pointer; display:grid; place-items:center; flex:none; }\n.mic.on { background:var(--wake-accent, var(--iob-primary, #2563eb)); color:var(--iob-primary-contrast, #fff); box-shadow:0 0 0 5px color-mix(in srgb, var(--wake-accent, var(--iob-primary, #2563eb)) 18%, transparent); }\n.mic:disabled { opacity:.55; cursor:default; }\n.mic svg { width:34px; height:34px; fill:currentColor; }\n.status { display:flex; flex-direction:column; gap:4px; min-width:0; }\n.status strong { font-weight:inherit; }\n.status small { opacity:.7; }\n.meter { height:5px; background:color-mix(in srgb,currentColor 15%,transparent); border-radius:99px; margin-top:16px; overflow:hidden; }\n.meter span { display:block; height:100%; background:var(--wake-accent, var(--iob-primary, #2563eb)); transition:width .1s linear; }\n.voice-settings { margin-left:auto; flex:none; }\n.voice-settings summary { display:grid; place-items:center; width:34px; height:34px; list-style:none; border:1px solid var(--iob-divider, rgba(128,128,128,.25)); border-radius:var(--iob-border-radius, 6px); cursor:pointer; }\n.voice-settings summary::-webkit-details-marker { display:none; }\n.voice-settings summary:focus-visible { outline:2px solid var(--wake-accent, var(--iob-primary, #2563eb)); outline-offset:2px; }\n.voice-settings summary svg { width:21px; height:21px; fill:currentColor; }\n.voice-panel { position:absolute; z-index:10; top:100%; right:0; width:min(290px, 100%); padding:10px; background:var(--iob-paper, var(--iob-background, #fff)); border:1px solid var(--iob-divider, rgba(128,128,128,.25)); border-radius:var(--iob-border-radius, 6px); box-shadow:0 4px 16px rgba(0,0,0,.2); }\n.voice-picker { display:flex; flex-direction:column; align-items:stretch; gap:6px; min-width:0; }\n.voice-picker select { width:100%; min-width:0; padding:4px; color:inherit; background:var(--iob-paper, var(--iob-background, #fff)); border:1px solid var(--iob-divider, rgba(128,128,128,.25)); border-radius:var(--iob-border-radius, 6px); font:inherit; }\n.voice-picker small { font-size:.8em; }\n.text { margin:14px 0 0; overflow-wrap:anywhere; }\n.with-chat .text { max-height:3em; overflow-y:auto; }\n.error { color:var(--iob-error, #dc2626); margin:12px 0 0; }\n.chat { flex:1 1 0; min-height:0; margin-top:12px; padding:8px; overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--iob-divider, rgba(128,128,128,.25)); border-radius:var(--iob-border-radius, 6px); }\n.chat-content { min-height:100%; }\n.chat-entry { max-width:90%; margin:0 0 10px; padding:6px 9px; border-radius:var(--iob-border-radius, 6px); background:var(--iob-paper, rgba(128,128,128,.08)); overflow-wrap:anywhere; }\n.chat-entry.user { margin-left:auto; background:color-mix(in srgb, var(--wake-accent, var(--iob-primary, #2563eb)) 14%, transparent); }\n.chat-entry.error { color:var(--iob-error, #dc2626); }\n.chat-entry p { margin:3px 0 0; white-space:pre-wrap; }\n.chat-source { font-size:.8em; opacity:.7; }\n.chat-empty { margin:0; opacity:.65; }\n.actions { display:flex; gap:8px; margin-top:14px; }\n.actions button { border:1px solid var(--wake-accent, var(--iob-primary, #2563eb)); color:var(--wake-accent, var(--iob-primary, #2563eb)); background:transparent; border-radius:var(--iob-border-radius, 6px); padding:6px 12px; cursor:pointer; font:inherit; }\n.actions button:disabled { opacity:.5; }\n.compact { padding:var(--wakeword-padding, 8px); }\n.compact .mic { width:42px; height:42px; }\n.compact .mic svg { width:25px; height:25px; }\n.compact .meter { margin-top:8px; }\n@media (prefers-reduced-motion:reduce) { .meter span { transition:none; } }\n", Kr = (e, t) => {
+}(), 
+// src/styles.ts
+e_ = "\n:host { display:block; width:100%; height:100%; color:inherit; font:inherit; }\n* { box-sizing:border-box; }\n.wakeword { width:100%; height:100%; min-height:0; display:flex; flex-direction:column; padding:var(--wakeword-padding, 16px); background:transparent; color:inherit; font:inherit; text-align:inherit; overflow:auto; }\n.wakeword.with-chat { overflow:hidden; }\n.top { position:relative; display:flex; align-items:center; gap:16px; }\n.mic { width:64px; height:64px; border:0; border-radius:50%; background:color-mix(in srgb, currentColor 12%, transparent); color:inherit; font:inherit; cursor:pointer; display:grid; place-items:center; flex:none; }\n.mic.on { background:var(--wake-accent, var(--iob-primary, #2563eb)); color:var(--iob-primary-contrast, #fff); box-shadow:0 0 0 5px color-mix(in srgb, var(--wake-accent, var(--iob-primary, #2563eb)) 18%, transparent); }\n.mic:disabled { opacity:.55; cursor:default; }\n.mic svg { width:34px; height:34px; fill:currentColor; }\n.status { display:flex; flex-direction:column; gap:4px; min-width:0; }\n.status strong { font-weight:inherit; }\n.status small { opacity:.7; }\n.meter { height:5px; background:color-mix(in srgb,currentColor 15%,transparent); border-radius:99px; margin-top:16px; overflow:hidden; }\n.meter span { display:block; height:100%; background:var(--wake-accent, var(--iob-primary, #2563eb)); transition:width .1s linear; }\n.voice-settings { margin-left:auto; flex:none; }\n.voice-settings summary { display:grid; place-items:center; width:34px; height:34px; list-style:none; border:1px solid var(--iob-divider, rgba(128,128,128,.25)); border-radius:var(--iob-border-radius, 6px); cursor:pointer; }\n.voice-settings summary::-webkit-details-marker { display:none; }\n.voice-settings summary:focus-visible { outline:2px solid var(--wake-accent, var(--iob-primary, #2563eb)); outline-offset:2px; }\n.voice-settings summary svg { width:21px; height:21px; fill:currentColor; }\n.voice-panel { position:absolute; z-index:10; top:100%; right:0; width:min(290px, 100%); padding:10px; background:var(--iob-paper, var(--iob-background, #fff)); border:1px solid var(--iob-divider, rgba(128,128,128,.25)); border-radius:var(--iob-border-radius, 6px); box-shadow:0 4px 16px rgba(0,0,0,.2); }\n.voice-picker { display:flex; flex-direction:column; align-items:stretch; gap:6px; min-width:0; }\n.voice-picker select { width:100%; min-width:0; padding:4px; color:inherit; background:var(--iob-paper, var(--iob-background, #fff)); border:1px solid var(--iob-divider, rgba(128,128,128,.25)); border-radius:var(--iob-border-radius, 6px); font:inherit; }\n.voice-picker small { font-size:.8em; }\n.text { margin:14px 0 0; overflow-wrap:anywhere; }\n.with-chat .text { max-height:3em; overflow-y:auto; }\n.error { color:var(--iob-error, #dc2626); margin:12px 0 0; }\n.chat { flex:1 1 0; min-height:0; margin-top:12px; padding:8px; overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--iob-divider, rgba(128,128,128,.25)); border-radius:var(--iob-border-radius, 6px); }\n.chat-content { min-height:100%; }\n.chat-entry { max-width:90%; margin:0 0 10px; padding:6px 9px; border-radius:var(--iob-border-radius, 6px); background:var(--iob-paper, rgba(128,128,128,.08)); overflow-wrap:anywhere; }\n.chat-entry.user { margin-left:auto; background:color-mix(in srgb, var(--wake-accent, var(--iob-primary, #2563eb)) 14%, transparent); }\n.chat-entry.error { color:var(--iob-error, #dc2626); }\n.chat-entry p { margin:3px 0 0; white-space:pre-wrap; }\n.chat-source { font-size:.8em; opacity:.7; }\n.chat-empty { margin:0; opacity:.65; }\n.actions { display:flex; gap:8px; margin-top:14px; }\n.actions button { border:1px solid var(--wake-accent, var(--iob-primary, #2563eb)); color:var(--wake-accent, var(--iob-primary, #2563eb)); background:transparent; border-radius:var(--iob-border-radius, 6px); padding:6px 12px; cursor:pointer; font:inherit; }\n.actions button:disabled { opacity:.5; }\n.compact { padding:var(--wakeword-padding, 8px); }\n.compact .mic { width:42px; height:42px; }\n.compact .mic svg { width:25px; height:25px; }\n.compact .meter { margin-top:8px; }\n@media (prefers-reduced-motion:reduce) { .meter span { transition:none; } }\n", 
+// src/WakewordElement.tsx
+t_ = (e, t) => {
 	let n = (e || `${t}.0`).replace(/^system\.adapter\./, "");
 	return RegExp(`^${t.replaceAll("-", "\\-")}\\.\\d+$`).test(n) ? n : `${t}.0`;
-}, qr = (e, t) => Number.isFinite(Number(e)) ? Number(e) : t, Jr = (e) => {
+}, $ = (e, t) => Number.isFinite(Number(e)) ? Number(e) : t, n_ = (e) => {
 	let t = e.processorType === "smart-text2command" || e.processorType === "assistant" ? e.processorType : "none";
 	if (t === "none") return {
 		processorType: t,
@@ -4067,27 +4070,30 @@ var Ur = class {
 		processorInstance: RegExp(`^${t.replaceAll("-", "\\-")}\\.\\d+$`).test(n) ? n : ""
 	};
 };
-me("iob-wakeword", class extends pe {
+(function(e, t) {
+	let n = e;
+	customElements.get(n) || customElements.define(n, t);
+})("iob-wakeword", class extends tt {
 	#e;
 	#t;
 	#n = !1;
 	#r = null;
-	#i = $.state;
-	#a = he;
+	#i = Q.state;
+	#a = nt;
 	#o = "";
 	#s = !1;
 	constructor() {
 		super();
-		let t = this.attachShadow({ mode: "open" }), n = document.createElement("style");
-		n.textContent = Gr;
-		let r = document.createElement("div");
-		r.style.height = "100%", t.append(n, r), this.#e = e(r);
+		let e = this.attachShadow({ mode: "open" }), t = document.createElement("style");
+		t.textContent = e_;
+		let n = document.createElement("div");
+		n.style.height = "100%", e.append(t, n), this.#e = _(n);
 	}
 	disconnectedCallback() {
-		this.#t?.(), this.#t = void 0, this.#n = !1, this.#r = null, this.#s = !1, this.#o = "", this.#a = he, super.disconnectedCallback();
+		this.#t?.(), this.#t = void 0, this.#n = !1, this.#r = null, this.#s = !1, this.#o = "", this.#a = nt, super.disconnectedCallback();
 	}
 	getStateIds(e) {
-		return [`system.adapter.${Kr(e.parakeet, "voice")}.alive`];
+		return [`system.adapter.${t_(e.parakeet, "voice")}.alive`];
 	}
 	render() {
 		if (!this.#s) {
@@ -4097,43 +4103,43 @@ me("iob-wakeword", class extends pe {
 				this.#o = `iob-wakeword:voice:${location.pathname}:${e}`;
 				try {
 					let e = localStorage.getItem(this.#o);
-					this.#a = e && e !== "__widget_default__" ? e : he;
+					this.#a = e && e !== "__widget_default__" ? e : nt;
 				} catch {}
 			}
 		}
-		this.#t ||= $.subscribe((e) => {
+		this.#t ||= Q.subscribe((e) => {
 			this.#i = e, this.#u();
-		}), $.setChatLimit(this.settings.maxChatMessages ?? 50), this.editMode && $.state.enabled && $.disable(), !this.editMode && this.socket && $.updateDeliveryOptions(this.#c());
-		let e = Kr(this.settings.parakeet, "voice");
-		if (this.states[`system.adapter.${e}.alive`]?.val === !1 && $.connectionLost("Adapter is not running"), this.socket !== this.#r) {
+		}), Q.setChatLimit(this.settings.maxChatMessages ?? 50), this.editMode && Q.state.enabled && Q.disable(), !this.editMode && this.socket && Q.updateDeliveryOptions(this.#c());
+		let e = t_(this.settings.parakeet, "voice");
+		if (this.states[`system.adapter.${e}.alive`]?.val === !1 && Q.connectionLost("Adapter is not running"), this.socket !== this.#r) {
 			let e = this.#r;
-			if (this.#r = this.socket, this.#n = !1, e && $.state.enabled) {
-				$.disable().then(() => {
-					this.isConnected && !this.editMode && this.settings.autoStart && this.socket && (this.#n = !0, $.enable(this.socket, this.#c()));
+			if (this.#r = this.socket, this.#n = !1, e && Q.state.enabled) {
+				Q.disable().then(() => {
+					this.isConnected && !this.editMode && this.settings.autoStart && this.socket && (this.#n = !0, Q.enable(this.socket, this.#c()));
 				}), this.#u();
 				return;
 			}
 		}
-		!this.editMode && this.settings.autoStart && !this.#n && this.socket && (this.#n = !0, $.enable(this.socket, this.#c())), this.#u();
+		!this.editMode && this.settings.autoStart && !this.#n && this.socket && (this.#n = !0, Q.enable(this.socket, this.#c())), this.#u();
 	}
 	#c() {
 		let e = this.settings;
 		return {
-			parakeet: Kr(e.parakeet, "voice"),
+			parakeet: t_(e.parakeet, "voice"),
 			mode: e.mode || "wakeword",
 			microphone: e.microphone || "",
-			ringBufferMs: qr(e.ringBufferMs, 1e3),
+			ringBufferMs: $(e.ringBufferMs, 1e3),
 			stripWakeword: !!e.stripWakeword,
-			threshold: qr(e.threshold, .015),
-			minSpeechMs: qr(e.minSpeechMs, 250),
-			silenceMs: qr(e.silenceMs, 1200),
-			noSpeechMs: qr(e.noSpeechMs, 5e3),
-			maxRecordMs: qr(e.maxRecordMs, 15e3),
+			threshold: $(e.threshold, .015),
+			minSpeechMs: $(e.minSpeechMs, 250),
+			silenceMs: $(e.silenceMs, 1200),
+			noSpeechMs: $(e.noSpeechMs, 5e3),
+			maxRecordMs: $(e.maxRecordMs, 15e3),
 			showInterim: e.showInterim !== !1,
 			activationTone: e.activationTone !== !1,
 			completionTone: e.completionTone !== !1,
-			...Jr(e),
-			maxChatMessages: Wr(e.maxChatMessages),
+			...n_(e),
+			maxChatMessages: dg(e.maxChatMessages),
 			speechEnabled: !!e.speechEnabled,
 			speechEngine: e.speechEngine === "server" ? "server" : "browser",
 			speechServerVoice: e.speechServerVoice || "",
@@ -4142,35 +4148,40 @@ me("iob-wakeword", class extends pe {
 		};
 	}
 	#l() {
-		return Me(this.settings.language && this.settings.language !== "auto" ? this.settings.language : this.systemLang || navigator.language);
+		return function(e) {
+			let t = (e || "").toLowerCase().replace("_", "-");
+			if (t.startsWith("zh")) return "zh-cn";
+			let n = t.split("-")[0];
+			return n in an ? n : "en";
+		}(this.settings.language && this.settings.language !== "auto" ? this.settings.language : this.systemLang || navigator.language);
 	}
 	#u() {
 		let e = this.settings.accentColor === "#2563eb" ? void 0 : this.settings.accentColor;
-		this.#e.render(/* @__PURE__ */ o(Re, {
+		this.#e.render(/* @__PURE__ */ o(tr, {
 			snapshot: this.#i,
 			mode: this.settings.mode || "wakeword",
 			language: this.#l(),
 			compact: !!this.settings.compact,
 			showText: this.settings.showText !== !1,
 			showChat: !!this.settings.showChat,
-			maxChatMessages: Wr(this.settings.maxChatMessages),
+			maxChatMessages: dg(this.settings.maxChatMessages),
 			speechEnabled: !!this.settings.speechEnabled && this.settings.speechEngine !== "server",
 			voiceURI: this.#a,
 			onVoiceChange: (e) => {
 				if (this.#a = e, this.#o) try {
 					e === "__auto_local__" ? localStorage.removeItem(this.#o) : localStorage.setItem(this.#o, this.#a);
 				} catch {}
-				this.socket && $.state.enabled && $.updateDeliveryOptions(this.#c()), this.#u();
+				this.socket && Q.state.enabled && Q.updateDeliveryOptions(this.#c()), this.#u();
 			},
 			accentColor: e,
 			editMode: this.editMode,
 			onToggle: () => {
-				$.state.enabled ? $.disable() : this.socket && $.enable(this.socket, this.#c());
+				Q.state.enabled ? Q.disable() : this.socket && Q.enable(this.socket, this.#c());
 			},
 			onPtt: () => {
-				this.socket && $.pushToTalk(this.socket, this.#c());
+				this.socket && Q.pushToTalk(this.socket, this.#c());
 			},
-			onStop: () => $.finishRecording()
+			onStop: () => Q.finishRecording()
 		}));
 	}
 });

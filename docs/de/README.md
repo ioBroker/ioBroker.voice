@@ -2,11 +2,11 @@
 
 # ioBroker.voice
 
-Lokale Offline-Sprachsteuerung für ioBroker: Spracherkennung mit [NVIDIA Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) oder [NVIDIA Canary 1B v2](https://huggingface.co/nvidia/canary-1b-v2), Sprachausgabe mit [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) oder [Piper](https://github.com/rhasspy/piper) und ein Wakeword-Mikrofon für VIS-2. Alles läuft auf der CPU des ioBroker-Hosts. Es braucht weder Cloud noch Grafikkarte noch Docker.
+Lokale Offline-Sprachsteuerung für ioBroker: Spracherkennung mit [TinyASR](https://huggingface.co/TelegramMessenger/TinyASR), [NVIDIA Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) oder [NVIDIA Canary 1B v2](https://huggingface.co/nvidia/canary-1b-v2), Sprachausgabe mit [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) oder [Piper](https://github.com/rhasspy/piper) und ein Wakeword-Mikrofon für VIS-2. Alles läuft auf der CPU des ioBroker-Hosts. Es braucht weder Cloud noch Grafikkarte noch Docker.
 
 Bis Version 0.1.x hieß dieser Adapter **ai-parakeet**, siehe [Umstieg von ai-parakeet](#umstieg-von-ai-parakeet).
 
-- **25 europäische Sprachen** (Deutsch, Englisch, Französisch, Italienisch, Spanisch, Niederländisch, Polnisch, Russisch, Ukrainisch, Portugiesisch und weitere), mit Satzzeichen und Groß-/Kleinschreibung: Parakeet erkennt die Sprache selbst, Canary bekommt sie vom Aufrufer mitgeteilt, siehe [Modell der Spracherkennung](#modell-der-spracherkennung)
+- **Bis zu 32 Sprachen** (Deutsch, Englisch, Französisch, Italienisch, Spanisch, Niederländisch, Polnisch, Russisch, Ukrainisch, Portugiesisch, Chinesisch und weitere), mit Satzzeichen und Groß-/Kleinschreibung: TinyASR und Canary bekommen die Sprache vom Aufrufer mitgeteilt, Parakeet erkennt sie selbst, siehe [Modell der Spracherkennung](#modell-der-spracherkennung)
 - **OpenAI-kompatible API** `POST /v1/audio/transcriptions`: Alles, was die Whisper-API von OpenAI nutzen kann, kann auch diesen Adapter nutzen, z. B. [ioBroker.assistant](https://github.com/ioBroker/ioBroker.assistant)
 - **sendTo** für Skripte, z. B. um Sprachnachrichten zu transkribieren
 - **Live-Test** des Mikrofons in den Instanz-Einstellungen und eine **Testseite** mit Live-Erkennung im Browser
@@ -17,7 +17,7 @@ Bis Version 0.1.x hieß dieser Adapter **ai-parakeet**, siehe [Umstieg von ai-pa
 
 **voice** installieren und eine Instanz mit derselben Nummer wie die alte anlegen (`voice.0` für `ai-parakeet.0`). Beim ersten Start
 
-- übernimmt sie einmal die Einstellungen von `ai-parakeet.0`, stoppt diese Instanz (beide würden denselben Port nutzen) und startet neu,
+- übernimmt sie einmal die Einstellungen von `ai-parakeet.0` und behält Parakeet als Modell der Spracherkennung, stoppt diese Instanz (beide würden denselben Port nutzen) und startet neu,
 - verschiebt sie das heruntergeladene Modell von `iobroker-data/ai-parakeet/models` nach `iobroker-data/voice/models`, die 670 MB werden also nicht noch einmal geladen (ein in den Einstellungen gesetzter Modellordner bleibt, wie er ist),
 - verschiebt sie Piper-Runtime, Piper-Stimmen und das heruntergeladene ffmpeg von `iobroker-data/ai-parakeet.0` nach `iobroker-data/voice.0`,
 - kopiert sie die hochgeladenen Wakeword-Modelle und Piper-Stimmen.
@@ -32,7 +32,15 @@ Danach die Instanz `ai-parakeet.0` und den Adapter ai-parakeet löschen.
 
 ## Geschwindigkeit und Speicher
 
-Das Modell ist INT8-quantisiert (etwa 670 MB) und braucht etwa **1,1 GB Arbeitsspeicher**. Gemessene Zeiten für einen Befehl von 3 bis 6 Sekunden:
+| Modell | Download | Arbeitsspeicher |
+|---|---|---|
+| TinyASR (Standard) | 3 MB und 32 bis 38 MB pro Sprachgruppe | etwa 300 MB |
+| Parakeet TDT 0.6B v3 | 670 MB | etwa 1,1 GB |
+| Canary 1B v2 | 1 GB | etwa 1,7 GB |
+
+Auf einem Intel Core i9-14900HX mit 4 Threads erkannte TinyASR einen Befehl von 5,7 Sekunden in 0,28 s und Parakeet in 0,21 s; geladen war TinyASR in 0,4 s, Parakeet in 2,8 s. Auf einem Raspberry Pi wurde TinyASR noch nicht gemessen.
+
+Gemessene Zeiten von Parakeet für einen Befehl von 3 bis 6 Sekunden:
 
 | Host | CPU-Threads | Rechenzeit | Echtzeitfaktor |
 |---|---|---|---|
@@ -45,10 +53,17 @@ Der Echtzeitfaktor ist die Rechenzeit geteilt durch die Länge des Audios: 0,2 b
 
 Die Einstellung **Modell der Spracherkennung** im Reiter **Modell** wählt das Modell:
 
-- **Parakeet TDT 0.6B v3** (Standard) erkennt die Sprache selbst. Bei kurzen Befehlen mit Akzent wählt es manchmal die falsche Sprache und schreibt englische oder kyrillische Wörter.
+- **TinyASR** (Standard) ist klein und bekommt die Sprache mitgeteilt, Sprache mit Akzent bleibt so in ihrer Sprache. Es kennt 32 Sprachen: Afrikaans, Albanisch, Bosnisch, Bulgarisch, Chinesisch, Dänisch, Deutsch, Englisch, Estnisch, Finnisch, Französisch, Griechisch, Isländisch, Italienisch, Kroatisch, Lettisch, Litauisch, Mazedonisch, Niederländisch, Norwegisch, Polnisch, Portugiesisch, Rumänisch, Russisch, Schwedisch, Serbisch, Slowakisch, Slowenisch, Spanisch, Tschechisch, Ukrainisch und Ungarisch. Maltesisch können nur die beiden anderen Modelle.
+- **Parakeet TDT 0.6B v3** erkennt die Sprache selbst. Bei kurzen Befehlen mit Akzent wählt es manchmal die falsche Sprache und schreibt englische oder kyrillische Wörter.
 - **Canary 1B v2** bekommt die Sprache mitgeteilt, Sprache mit Akzent bleibt so in ihrer Sprache. Es braucht etwa 1 GB Speicherplatz, etwa 1,7 GB Arbeitsspeicher und etwa doppelt so viel Rechenzeit wie Parakeet (Echtzeitfaktor 0,155 statt 0,068 auf einem Intel Core i9-9900K mit 4 Threads).
 
-Canary bekommt die Sprache vom Aufrufer, als ISO-639-1-Code (`de`, `en`, `ru`, …; `de-DE` geht auch): das Feld `language` der [OpenAI-kompatiblen API](#openai-kompatible-api), `language` von [`sendTo('transcribe')`](#sendto), von `start` des [Live-Tests](#live-test-im-admin) und von `hello` am WebSocket der Testseite. ioBroker.assistant schickt die Sprache seines Aktivierungsworts. Eine Anfrage ohne Sprache oder mit einer Sprache, die nicht zu den 25 gehört, wird in der Systemsprache erkannt. Der Live-Test im Admin, die Testseite und das VIS-2-Wakeword-Widget schicken keine Sprache. Canary erkennt die Sprache nicht selbst: Sprache in einer anderen als der angegebenen Sprache wird nicht richtig erkannt. Parakeet ignoriert die Sprache.
+Eine schon vorhandene Instanz behält ihr Modell; TinyASR ist nur der Standard neuer Instanzen.
+
+TinyASR und Canary bekommen die Sprache vom Aufrufer, als ISO-639-1-Code (`de`, `en`, `ru`, …; `de-DE` geht auch): das Feld `language` der [OpenAI-kompatiblen API](#openai-kompatible-api), `language` von [`sendTo('transcribe')`](#sendto), von `start` des [Live-Tests](#live-test-im-admin) und von `hello` am WebSocket der Testseite. ioBroker.assistant schickt die Sprache seines Aktivierungsworts. Eine Anfrage ohne Sprache oder mit einer Sprache, die das Modell nicht kennt, wird in der Systemsprache erkannt. Der Live-Test im Admin, die Testseite und das VIS-2-Wakeword-Widget schicken keine Sprache. TinyASR und Canary erkennen die Sprache nicht selbst: Sprache in einer anderen als der angegebenen Sprache wird nicht richtig erkannt. Parakeet ignoriert die Sprache.
+
+TinyASR hat ein Modell pro Sprachgruppe, z. B. eines für Deutsch und Französisch. Das Modell der Systemsprache wird beim ersten Start geladen. Die erste Anfrage in einer Sprache einer anderen Gruppe startet den Download ihres Modells und wird mit einem Fehler beantwortet (`503`, "is being downloaded"); nach dem Download funktioniert die Sprache. Höchstens drei dieser Modelle bleiben im Arbeitsspeicher.
+
+TinyASR liegt im Unterverzeichnis `tinyasr` des Modellverzeichnisses. Ohne Internetzugang die Dateien von Hand dorthin kopieren: [`tinyasr-mt-relaxed.wasm`](https://github.com/dkaraush/tinyasr/blob/39021c5372df3d311c9968583c60331e03ab097b/web/tinyasr-mt-relaxed.wasm) und `silero_vad.onnx.gz` nach `tinyasr` und das Modell jeder benötigten Sprache in ein Unterverzeichnis mit seinem Namen, z. B. `tinyasr/fr-de/fr-de.tzf.gz`. Die Modelle und `silero_vad.onnx.gz` liegen auf [Hugging Face](https://huggingface.co/TelegramMessenger/TinyASR/tree/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/models). Die Einstellung **Download-Adresse** gilt nicht für die Engine `tinyasr-mt-relaxed.wasm`, sie kommt immer von `raw.githubusercontent.com`.
 
 Canary wird in das Unterverzeichnis `canary-1b-v2` des Modellverzeichnisses geladen; Parakeet bleibt, wo es ist. Das nicht gewählte Modell wird nicht gelöscht: Seine Dateien von Hand löschen, um den Platz freizugeben. Aufnahmen über 30 s erkennt Canary in Fenstern von 30 s, und es liefert keine Zeiten pro Satz: `segments`, `verbose_json`, `srt` und `vtt` bekommen ein Segment pro Fenster.
 
@@ -57,9 +72,9 @@ Ohne Internetzugang `encoder-model.int8.onnx`, `decoder-model.int8.onnx` und `vo
 ## Voraussetzungen
 
 - 64-Bit Linux, Windows oder macOS (x64 oder arm64), Node.js 22 oder neuer
-- Mindestens 1,5 GB freier Arbeitsspeicher, mit Canary 2 GB (besser insgesamt 4 GB oder mehr)
-- Etwa 700 MB Speicherplatz für das Modell, etwa 1 GB für Canary. Auf einem Raspberry Pi ist eine SSD empfehlenswert
-- Zugriff auf `huggingface.co` beim ersten Start (oder die Modelldateien von Hand kopieren, siehe unten)
+- Mindestens 500 MB freier Arbeitsspeicher mit TinyASR, 1,5 GB mit Parakeet, 2 GB mit Canary
+- Etwa 40 MB Speicherplatz pro Sprachgruppe für TinyASR, etwa 700 MB für Parakeet, etwa 1 GB für Canary. Auf einem Raspberry Pi ist eine SSD empfehlenswert
+- Zugriff auf `huggingface.co`, für TinyASR auch auf `raw.githubusercontent.com`, beim ersten Start (oder die Modelldateien von Hand kopieren, siehe unten)
 - js-controller 6 oder neuer, admin 7.6.20 oder neuer
 
 **Linux auf x64:** Bei der Installation lädt `onnxruntime-node` zusätzlich etwa 200 MB CUDA-Bibliotheken von nuget.org. Der Adapter nutzt sie nicht. Mit der Umgebungsvariablen `ONNXRUNTIME_NODE_INSTALL=skip` bei der Installation lässt sich das verhindern. Auf ARM (Raspberry Pi) und Windows wird nichts nachgeladen.
@@ -67,10 +82,10 @@ Ohne Internetzugang `encoder-model.int8.onnx`, `decoder-model.int8.onnx` und `vo
 ## Einrichtung
 
 1. Adapter installieren und eine Instanz auf dem Host anlegen, auf dem die Spracherkennung laufen soll. In einem Multihost-System kann das ein anderer Host sein als der von ioBroker.assistant.
-2. Beim ersten Start lädt der Adapter das Modell (etwa 670 MB, Canary etwa 1 GB) und prüft die SHA-256-Prüfsummen. Der Reiter **Server** der Instanz-Einstellungen zeigt den Fortschritt. Ein abgebrochener Download wird an der Abbruchstelle fortgesetzt.
+2. Beim ersten Start lädt der Adapter das Modell (TinyASR etwa 40 MB, Parakeet etwa 670 MB, Canary etwa 1 GB) und prüft die SHA-256-Prüfsummen. Der Reiter **Server** der Instanz-Einstellungen zeigt den Fortschritt. Ein abgebrochener Download wird an der Abbruchstelle fortgesetzt.
 3. Danach wird das Modell geladen (einige Sekunden), der Status wird `ready`.
 
-Hat der Host keinen Internetzugang, die drei Dateien `encoder-model.int8.onnx`, `decoder_joint-model.int8.onnx` und `vocab.txt` von [ysdede/parakeet-tdt-0.6b-v3-onnx](https://huggingface.co/ysdede/parakeet-tdt-0.6b-v3-onnx/tree/e5356bf6e24bdb7a269536b0e9e7869bc034b893) herunterladen und in das Modellverzeichnis kopieren. Der Adapter prüft sie beim nächsten Start.
+Hat der Host keinen Internetzugang, stehen die Dateien von TinyASR und Canary unter [Modell der Spracherkennung](#modell-der-spracherkennung). Für Parakeet die drei Dateien `encoder-model.int8.onnx`, `decoder_joint-model.int8.onnx` und `vocab.txt` von [ysdede/parakeet-tdt-0.6b-v3-onnx](https://huggingface.co/ysdede/parakeet-tdt-0.6b-v3-onnx/tree/e5356bf6e24bdb7a269536b0e9e7869bc034b893) herunterladen und in das Modellverzeichnis kopieren. Der Adapter prüft sie beim nächsten Start.
 
 ## Verwendung in ioBroker.assistant
 
@@ -172,7 +187,7 @@ Wörter, die das Modell regelmäßig falsch erkennt, lassen sich ersetzen. Jede 
 | Modellverzeichnis | `iobroker-data/voice/models` | Z. B. ein Verzeichnis auf einer SSD. Es ist nicht Teil des ioBroker-Backups |
 | CPU-Threads | 0 (automatisch) | Kerne - 1, höchstens 4. Auf einem ausgelasteten Host können weniger Threads schneller sein |
 | Entladen nach Leerlauf-Minuten | 0 | Gibt den Speicher frei, wenn das Modell nicht genutzt wird. Erneutes Laden dauert einige Sekunden |
-| Freien Speicher prüfen | an | Lädt das Modell nicht bei weniger als 1,1 GB freiem Speicher |
+| Freien Speicher prüfen | an | Lädt das Modell nicht, wenn weniger Speicher frei ist, als es braucht |
 | Maximale Audiolänge | 300 s | |
 | Pfad von ffmpeg | leer | Für andere Formate als WAV. Leer: das heruntergeladene ffmpeg, sonst `ffmpeg` aus dem Suchpfad. Knöpfe **ffmpeg prüfen** und **ffmpeg herunterladen** |
 
@@ -192,8 +207,8 @@ Wörter, die das Modell regelmäßig falsch erkennt, lassen sich ersetzen. Jede 
 
 ## Funktionsweise
 
-Der Adapter führt das Modell in einem eigenen Node.js-Prozess aus. Ein Absturz von ONNX Runtime beendet den Adapter nicht, und beim Entladen wird der Speicher vollständig freigegeben. Es läuft immer nur eine Erkennung gleichzeitig; vollständige Aufnahmen (API, sendTo) kommen vor Zwischenergebnissen der Testseite. Gibt ein Client das Warten auf, wird seine Anfrage aus der Warteschlange entfernt.
+Der Adapter führt das Modell in einem eigenen Node.js-Prozess aus. Ein Absturz der Engine beendet den Adapter nicht, und beim Entladen wird der Speicher vollständig freigegeben. Es läuft immer nur eine Erkennung gleichzeitig; vollständige Aufnahmen (API, sendTo) kommen vor Zwischenergebnissen der Testseite. Gibt ein Client das Warten auf, wird seine Anfrage aus der Warteschlange entfernt.
 
 ## Lizenz und Modell
 
-Der Adapter steht unter der MIT-Lizenz. Das Modell [nvidia/parakeet-tdt-0.6b-v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) veröffentlicht NVIDIA unter [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); der Adapter nutzt die ONNX-Umwandlung [ysdede/parakeet-tdt-0.6b-v3-onnx](https://huggingface.co/ysdede/parakeet-tdt-0.6b-v3-onnx) und [parakeet.js](https://github.com/ysdede/parakeet.js) (MIT). Das Modell [nvidia/canary-1b-v2](https://huggingface.co/nvidia/canary-1b-v2) veröffentlicht NVIDIA ebenfalls unter [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); der Adapter nutzt die ONNX-Umwandlung [istupakov/canary-1b-v2-onnx](https://huggingface.co/istupakov/canary-1b-v2-onnx) und führt sie so aus wie [onnx-asr](https://github.com/istupakov/onnx-asr).
+Der Adapter steht unter der MIT-Lizenz. [TinyASR](https://github.com/dkaraush/tinyasr) steht mit Engine und Modellen unter der [GPL-3.0](https://github.com/dkaraush/tinyasr/blob/main/LICENSE). Es ist nicht Teil des Adapters: Es wird bei Verwendung von seinen Autoren heruntergeladen und läuft in einem eigenen Prozess. Das Modell [nvidia/parakeet-tdt-0.6b-v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) veröffentlicht NVIDIA unter [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); der Adapter nutzt die ONNX-Umwandlung [ysdede/parakeet-tdt-0.6b-v3-onnx](https://huggingface.co/ysdede/parakeet-tdt-0.6b-v3-onnx) und [parakeet.js](https://github.com/ysdede/parakeet.js) (MIT). Das Modell [nvidia/canary-1b-v2](https://huggingface.co/nvidia/canary-1b-v2) veröffentlicht NVIDIA ebenfalls unter [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/); der Adapter nutzt die ONNX-Umwandlung [istupakov/canary-1b-v2-onnx](https://huggingface.co/istupakov/canary-1b-v2-onnx) und führt sie so aus wie [onnx-asr](https://github.com/istupakov/onnx-asr).

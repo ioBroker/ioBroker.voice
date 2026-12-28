@@ -11,7 +11,7 @@
   "HTTPS": "HTTPS",
   "Browsers allow the microphone of the test page only with HTTPS (or on localhost)": "浏览器仅在 HTTPS（或 localhost）下允许测试页面使用麦克风",
   "Model": "模型",
-  "NVIDIA Parakeet TDT 0.6B v3 (INT8, about 670 MB) recognizes 25 European languages and detects the language itself. It needs about 1.1 GB of memory.": "NVIDIA Parakeet TDT 0.6B v3（INT8，约 670 MB）可识别 25 种欧洲语言并自动检测语言。需要约 1.1 GB 内存。",
+  "TinyASR recognizes 32 languages and needs about 300 MB of memory. The model of the system language (about 35 MB) is downloaded at the first start, the one of another language when it is first asked for. NVIDIA Parakeet TDT 0.6B v3 (about 670 MB) recognizes 25 European languages, detects the language itself and needs about 1.1 GB of memory.": "TinyASR 可识别 32 种语言，需要约 300 MB 内存。系统语言的模型（约 35 MB）在首次启动时下载，其他语言的模型在首次请求时下载。NVIDIA Parakeet TDT 0.6B v3（约 670 MB）可识别 25 种欧洲语言，自动检测语言，需要约 1.1 GB 内存。",
   "Model directory": "模型目录",
   "Absolute path, e.g. on an SSD. Empty: iobroker-data/voice/models": "绝对路径，例如在 SSD 上。为空：iobroker-data/voice/models",
   "Download the model if it is missing": "如果缺少模型则下载",
@@ -69,7 +69,8 @@
   "Upload two matching files for each custom voice: name.onnx and name.onnx.json. Use a Piper voice model compatible with Piper 2023.11.14-2, with an eSpeak voice and sample rate from 8 to 48 kHz. Model limit: 150 MiB; JSON config limit: 256 KiB. Check the voice license yourself. An incompatible model is rejected during synthesis.": "为每个自定义语音上传两个匹配的文件：name.onnx 和 name.onnx.json。请使用与 Piper 2023.11.14-2 兼容的 Piper 语音模型，包含 eSpeak 语音，采样率为 8 至 48 kHz。模型上限：150 MiB；JSON 配置上限：256 KiB。请自行检查语音的许可证。不兼容的模型会在合成时被拒绝。",
   "Upload custom Piper voice files": "上传自定义 Piper 语音文件",
   "Speech recognition model": "语音识别模型",
-  "Canary is told the language of the speech by the caller (ioBroker.assistant sends the language of the wake word, the OpenAI API the field \"language\"): accented speech stays in its language instead of turning into English or Cyrillic words. It needs about 1.1 GB of disk, 1.7 GB of memory and about twice the time of Parakeet. A request without a language is recognised in the language of the system.": "Canary 由调用方告知语音的语言（ioBroker.assistant 发送唤醒词的语言，OpenAI API 发送字段 \"language\"）：带口音的语音保持在其语言中，而不会变成英文或西里尔文单词。它大约需要 1.1 GB 磁盘空间、1.7 GB 内存，耗时约为 Parakeet 的两倍。没有语言的请求按系统语言识别。",
+  "TinyASR and Canary are told the language of the speech by the caller (ioBroker.assistant sends the language of the wake word, the OpenAI API the field \"language\"): accented speech stays in its language instead of turning into English or Cyrillic words. A request without a language is recognised in the language of the system. Canary needs about 1.1 GB of disk, 1.7 GB of memory and about twice the time of Parakeet.": "TinyASR 和 Canary 由调用方告知语音的语言（ioBroker.assistant 发送唤醒词的语言，OpenAI API 发送字段 \"language\"）：带口音的语音保持在其语言中，而不会变成英文或西里尔文单词。没有语言的请求按系统语言识别。Canary 大约需要 1.1 GB 磁盘空间、1.7 GB 内存，耗时约为 Parakeet 的两倍。",
+  "TinyASR (small, is told the language)": "TinyASR（小巧，接收语言）",
   "Parakeet TDT 0.6B v3 (detects the language)": "Parakeet TDT 0.6B v3（自行识别语言）",
   "Canary 1B v2 (is told the language)": "Canary 1B v2（接收语言）",
   "Try the voice": "试听语音"

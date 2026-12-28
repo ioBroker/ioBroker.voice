@@ -1,6 +1,6 @@
 /**
- * Inference process: loads the Parakeet or the Canary model with ONNX Runtime and transcribes audio.
- * It runs as a child process of the adapter, so a crash or the memory of ONNX Runtime
+ * Inference process: loads TinyASR (WebAssembly), Parakeet or Canary (ONNX Runtime) and transcribes audio.
+ * It runs as a child process of the adapter, so a crash or the memory of the engine
  * does not affect the adapter, and the model can be unloaded by ending the process.
  */
 import { readFile } from 'node:fs/promises';
@@ -9,8 +9,9 @@ import { pathToFileURL } from 'node:url';
 
 import type { InferenceSession } from 'onnxruntime-node';
 
-import { speechLanguage } from './lib/languages';
+import { SPEECH_LANGUAGES, speechLanguage } from './lib/languages';
 import type { InferenceRequest, InferenceResponse } from './lib/protocol';
+import { loadTinyAsr } from './lib/tinyasr';
 import { joinTokens } from './lib/tokenText';
 
 /** Longer audio is transcribed in windows, which needs much less memory */
@@ -39,8 +40,21 @@ interface Model {
 
 let model: Model | null = null;
 
-function send(message: InferenceResponse): void {
-    process.send?.(message);
+function send(message: InferenceResponse, sent?: () => void): void {
+    process.send?.(message, () => sent?.());
+}
+
+function load(message: Extract<InferenceRequest, { type: 'load' }>): Promise<Model> {
+    const { modelDir, threads } = message;
+    const language = message.language || 'en';
+    switch (message.model) {
+        case 'tinyasr':
+            return loadTinyAsr(modelDir, threads, language);
+        case 'canary-1b-v2':
+            return loadCanary(modelDir, threads, language);
+        default:
+            return loadModel(modelDir, threads);
+    }
 }
 
 async function loadModel(modelDir: string, threads: number): Promise<Model> {
@@ -165,7 +179,7 @@ async function loadCanary(modelDir: string, threads: number, defaultLanguage: st
     ];
     // Only the 25 languages of the model: anything else would put another special token into the prompt
     const languageToken = (language: string | undefined): number | undefined => {
-        const code = speechLanguage(language);
+        const code = speechLanguage(language, SPEECH_LANGUAGES);
         return code ? ids.get(`<|${code}|>`) : undefined;
     };
     const fallback = languageToken(defaultLanguage) ?? tokenId('<|en|>');
@@ -278,10 +292,7 @@ async function onMessage(message: InferenceRequest): Promise<void> {
     if (message.type === 'load') {
         try {
             const start = performance.now();
-            model =
-                message.model === 'canary-1b-v2'
-                    ? await loadCanary(message.modelDir, message.threads, message.language || 'en')
-                    : await loadModel(message.modelDir, message.threads);
+            model = await load(message);
             send({ type: 'ready', loadMs: performance.now() - start });
         } catch (error) {
             send({ type: 'fatal', message: error instanceof Error ? error.message : String(error) });
@@ -307,7 +318,11 @@ async function onMessage(message: InferenceRequest): Promise<void> {
                 inferenceMs: performance.now() - start,
             });
         } catch (error) {
-            send({ type: 'error', id: message.id, message: error instanceof Error ? error.message : String(error) });
+            send(
+                { type: 'error', id: message.id, message: error instanceof Error ? error.message : String(error) },
+                // The WebAssembly engine crashed, its memory cannot be trusted any more: the adapter starts a new process
+                error instanceof WebAssembly.RuntimeError ? () => process.exit(1) : undefined,
+            );
         }
     } else if (message.type === 'close') {
         process.exit(0);

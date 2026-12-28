@@ -9,16 +9,16 @@
     "dev": "vite --host 127.0.0.1"
   },
   "devDependencies": {
-    "@iobroker/types": "^7.2.5",
-    "@iobroker/web-components": "^0.8.0",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@iobroker/types": "^8.0.3",
+    "@iobroker/web-components": "^0.8.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "onnxruntime-web": "1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "typescript": "~7.0.2",
-    "vite": "^8.3.8"
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6"
   }
 }

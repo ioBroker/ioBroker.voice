@@ -127,7 +127,7 @@
             "items": {
                 "_modelInfo": {
                     "type": "staticText",
-                    "text": "NVIDIA Parakeet TDT 0.6B v3 (INT8, about 670 MB) recognizes 25 European languages and detects the language itself. It needs about 1.1 GB of memory.",
+                    "text": "TinyASR recognizes 32 languages and needs about 300 MB of memory. The model of the system language (about 35 MB) is downloaded at the first start, the one of another language when it is first asked for. NVIDIA Parakeet TDT 0.6B v3 (about 670 MB) recognizes 25 European languages, detects the language itself and needs about 1.1 GB of memory.",
                     "xs": 12,
                     "sm": 12,
                     "md": 12,
@@ -137,12 +137,13 @@
                 "model": {
                     "type": "select",
                     "label": "Speech recognition model",
-                    "help": "Canary is told the language of the speech by the caller (ioBroker.assistant sends the language of the wake word, the OpenAI API the field \"language\"): accented speech stays in its language instead of turning into English or Cyrillic words. It needs about 1.1 GB of disk, 1.7 GB of memory and about twice the time of Parakeet. A request without a language is recognised in the language of the system.",
+                    "help": "TinyASR and Canary are told the language of the speech by the caller (ioBroker.assistant sends the language of the wake word, the OpenAI API the field \"language\"): accented speech stays in its language instead of turning into English or Cyrillic words. A request without a language is recognised in the language of the system. Canary needs about 1.1 GB of disk, 1.7 GB of memory and about twice the time of Parakeet.",
                     "options": [
+                        { "label": "TinyASR (small, is told the language)", "value": "tinyasr" },
                         { "label": "Parakeet TDT 0.6B v3 (detects the language)", "value": "parakeet-tdt-0.6b-v3" },
                         { "label": "Canary 1B v2 (is told the language)", "value": "canary-1b-v2" }
                     ],
-                    "default": "parakeet-tdt-0.6b-v3",
+                    "default": "tinyasr",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,

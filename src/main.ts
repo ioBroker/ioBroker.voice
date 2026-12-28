@@ -21,12 +21,23 @@ import { translate, type TextId } from './lib/i18n';
 import { speechLanguage } from './lib/languages';
 import { LiveSessions } from './lib/liveSessions';
 import { moveOldDir, OLD_ADAPTER_NAME, UPLOAD_FOLDERS } from './lib/migration';
-import { checkModel, downloadModel, MODEL, modelOf, modelSize, verifyModel, type KnownModel } from './lib/modelFiles';
+import {
+    checkModel,
+    downloadModel,
+    MODEL,
+    modelOf,
+    modelSize,
+    TINYASR,
+    verifyModel,
+    type KnownModel,
+    type ModelSpec,
+} from './lib/modelFiles';
 import { CUSTOM_VOICE_NAME, PiperTts } from './lib/piperTts';
 import { DEFAULT_STEPS, isSupertonicVoice, MAX_STEPS, MIN_STEPS, SupertonicTts } from './lib/supertonicTts';
 import { directAdminHost, isSecureContextUrl, selectLanAddress } from './lib/network';
 import type { JobResult } from './lib/scheduler';
 import { adapterTimers } from './lib/timers';
+import { LanguagePacks, packDir, packSpec, tinyAsrPack } from './lib/tinyasrPacks';
 import { Transcriber } from './lib/transcriber';
 import type { VoiceConfig } from './types';
 
@@ -89,8 +100,8 @@ export class VoiceAdapter extends Adapter {
 
     private systemLanguage = 'en';
     private modelDir = '';
-    /** The model of the settings (`model`): Parakeet, or Canary, which is told the language */
-    private model: KnownModel = MODEL;
+    /** The model of the settings (`model`): TinyASR or Canary, which are told the language, or Parakeet */
+    private model: KnownModel = TINYASR;
     /** Data directory of the instance; the old one of ai-parakeet if it could not be moved */
     private dataDir = '';
     private port = DEFAULT_PORT;
@@ -181,6 +192,17 @@ export class VoiceAdapter extends Adapter {
             log: this.log,
             onState: (state, error) => this.onEngineState(state, error),
         });
+        const packs =
+            this.model.id === TINYASR.id
+                ? new LanguagePacks({
+                      modelDir: this.modelDir,
+                      language: this.systemLanguage,
+                      baseUrl: cfg.downloadUrl || 'https://huggingface.co',
+                      autoDownload: cfg.autoDownload !== false,
+                      signal: this.abort.signal,
+                      log: this.log,
+                  })
+                : undefined;
         const corrector = createCorrector(cfg.corrections, text => this.log.warn(text));
         this.transcriber = new Transcriber({
             engine: this.engine,
@@ -189,6 +211,7 @@ export class VoiceAdapter extends Adapter {
             ffmpegPath: () => this.ffmpegBin(),
             useHints: cfg.useHints !== false,
             unavailable: () => this.unavailableReason(),
+            prepare: packs && (language => packs.require(language)),
             onResult: result => this.onResult(result),
             onQueue: queued => this.onQueue(queued),
         });
@@ -330,38 +353,64 @@ export class VoiceAdapter extends Adapter {
 
     // ---------------------------------------------------------------- model
 
+    /** What must be there before the first request: TinyASR needs its engine and the model of the system language */
+    private modelParts(): { dir: string; model: ModelSpec }[] {
+        const parts: { dir: string; model: ModelSpec }[] = [{ dir: this.modelDir, model: this.model }];
+        if (this.model.id === TINYASR.id) {
+            const { pack } = tinyAsrPack(undefined, this.systemLanguage);
+            parts.push({ dir: packDir(this.modelDir, pack), model: packSpec(pack) });
+        }
+        return parts;
+    }
+
     private async prepareModel(): Promise<void> {
         const signal = this.abort.signal;
         try {
-            const check = await checkModel(this.modelDir, this.model);
-            if (check === 'missing') {
+            const missing: { dir: string; model: ModelSpec }[] = [];
+            const unverified: { dir: string; model: ModelSpec }[] = [];
+            for (const part of this.modelParts()) {
+                const check = await checkModel(part.dir, part.model);
+                if (check !== 'ok') {
+                    (check === 'missing' ? missing : unverified).push(part);
+                }
+            }
+            if (missing.length) {
                 if (this.config.autoDownload === false) {
                     throw new Error(
-                        `The model files are missing in ${this.modelDir}. Enable the download in the instance settings or copy the files there.`,
+                        `The model files are missing in ${missing.map(part => part.dir).join(' and ')}. Enable the download in the instance settings or copy the files there.`,
                     );
                 }
                 this.modelState = 'downloading';
                 this.progress = 0;
                 await this.updateStatus();
+                const total = missing.reduce((sum, part) => sum + modelSize(part.model), 0);
                 this.log.info(
-                    `Downloading the model ${this.model.id} (${Math.round(modelSize(this.model) / 1024 / 1024)} MB) into ${this.modelDir}`,
+                    `Downloading the model ${this.model.id} (${Math.round(total / 1024 / 1024)} MB) into ${this.modelDir}`,
                 );
-                await downloadModel(this.modelDir, {
-                    model: this.model,
-                    baseUrl: this.config.downloadUrl || 'https://huggingface.co',
-                    signal,
-                    log: this.log,
-                    onProgress: progress => {
-                        this.progress = progress.percent;
-                        void this.setState('info.modelProgress', progress.percent, true);
-                    },
-                });
+                let done = 0;
+                for (const { dir, model } of missing) {
+                    const size = modelSize(model);
+                    await downloadModel(dir, {
+                        model,
+                        baseUrl: this.config.downloadUrl || 'https://huggingface.co',
+                        signal,
+                        log: this.log,
+                        onProgress: progress => {
+                            this.progress = Math.floor((done * 100 + size * progress.percent) / total);
+                            void this.setState('info.modelProgress', this.progress, true);
+                        },
+                    });
+                    done += size;
+                }
                 this.log.info('The model was downloaded and checked');
-            } else if (check === 'unverified') {
+            }
+            if (unverified.length) {
                 this.modelState = 'verifying';
                 await this.updateStatus();
                 this.log.info(`Checking the model files in ${this.modelDir}`);
-                await verifyModel(this.modelDir, signal, this.model);
+                for (const { dir, model } of unverified) {
+                    await verifyModel(dir, signal, model);
+                }
             }
             this.modelState = 'available';
             this.progress = 100;
@@ -540,7 +589,7 @@ export class VoiceAdapter extends Adapter {
         const options = {
             prompt: typeof msg.prompt === 'string' ? msg.prompt : undefined,
             segments: msg.segments === true,
-            // Canary is told the language of the speech; Parakeet decides itself
+            // TinyASR and Canary are told the language of the speech; Parakeet decides itself
             language: speechLanguage(msg.language),
         };
         let result: JobResult;
@@ -611,8 +660,7 @@ export class VoiceAdapter extends Adapter {
                     ) {
                         throw new Error('Unknown uploaded wake word model');
                     }
-                    const file = await this.readFileAsync(this.namespace, `wakeWords/${name}`);
-                    const data = file && typeof file === 'object' && 'file' in file ? file.file : file;
+                    const data = await this.readStoredFile(this.namespace, `wakeWords/${name}`);
                     const bytes = Buffer.isBuffer(data) ? data : Buffer.from(data, 'binary');
                     if (!bytes.length || bytes.length > MAX_WAKEWORD_MODEL_BYTES) {
                         throw new Error('Invalid wake word model size');
@@ -717,6 +765,15 @@ export class VoiceAdapter extends Adapter {
         this.sendTo(obj.from, obj.command, response as ioBroker.MessagePayload, obj.callback);
     }
 
+    /** Reads an uploaded file; js-controller returns null for a file without content */
+    private async readStoredFile(namespace: string, path: string): Promise<string | Buffer> {
+        const { file } = await this.readFileAsync(namespace, path);
+        if (!Buffer.isBuffer(file) && typeof file !== 'string') {
+            throw new Error(`The file ${namespace}/${path} has no content`);
+        }
+        return file;
+    }
+
     private async wakewordNames(): Promise<string[]> {
         try {
             const files = await this.readDirAsync(this.namespace, 'wakeWords/');
@@ -753,8 +810,7 @@ export class VoiceAdapter extends Adapter {
             throw new Error('Unknown uploaded Piper voice');
         }
         const read = async (fileName: string): Promise<Buffer> => {
-            const file = await this.readFileAsync(this.namespace, `ttsVoices/${fileName}`);
-            const data = file && typeof file === 'object' && 'file' in file ? file.file : file;
+            const data = await this.readStoredFile(this.namespace, `ttsVoices/${fileName}`);
             return Buffer.isBuffer(data) ? data : Buffer.from(data, fileName.endsWith('.json') ? 'utf8' : 'binary');
         };
         return { model: await read(`${name}.onnx`), config: await read(`${name}.onnx.json`) };
@@ -799,7 +855,8 @@ export class VoiceAdapter extends Adapter {
                     `Change scripts and VIS widgets to ${this.namespace} and delete ${OLD_ADAPTER_NAME}.${this.instance} afterwards.`,
             );
             await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
-                native: { ...old.native, migratedFrom: `${OLD_ADAPTER_NAME}.${this.instance}` },
+                // ai-parakeet had no choice of the model: keep Parakeet, whose files are taken over too
+                native: { model: MODEL.id, ...old.native, migratedFrom: `${OLD_ADAPTER_NAME}.${this.instance}` },
             });
             return true;
         } catch (error) {
@@ -840,7 +897,7 @@ export class VoiceAdapter extends Adapter {
                     continue;
                 }
                 try {
-                    const { file: data } = await this.readFileAsync(oldNamespace, `${folder}/${file.file}`);
+                    const data = await this.readStoredFile(oldNamespace, `${folder}/${file.file}`);
                     await this.writeFileAsync(this.namespace, `${folder}/${file.file}`, data);
                     copied++;
                 } catch (error) {
