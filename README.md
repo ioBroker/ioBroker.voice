@@ -169,11 +169,13 @@ The tab is a web component of [`@iobroker/web-components`](https://github.com/io
 The live test sends 16-bit audio in messages of about 0.2 s (about 32 KB/s) and gets the new results with every answer:
 
 ```js
-sendTo('voice.0', 'live', { action: 'start', language: 'de' }); // → { id, sampleRate, corrections }; language only for Canary, optional
+sendTo('voice.0', 'live', { action: 'start', language: 'de' }); // → { id, sampleRate, corrections }; language for TinyASR and Canary, optional
 sendTo('voice.0', 'live', { action: 'audio', id, seq: 1, pcm }); // pcm: 16 kHz mono 16-bit LE as base64 → { events }
 sendTo('voice.0', 'live', { action: 'stop', id, seq: 2 }); // → { events }
 sendTo('voice.0', 'live', { action: 'poll', id }); // → { events }, until an event "done" or "error"
 ```
+
+`{ action: 'info' }` returns the `languages` that the model can be told (`default` and `list`, `null` for Parakeet). While the model of the language is downloaded, `start` returns an `error` and the progress in percent as `preparing`: then ask again.
 
 A session without a message for 15 s is dropped.
 
@@ -323,7 +325,7 @@ Microphone access requires HTTPS or localhost and browser permission. Automatic 
 
 - (@GermanBluefox) A third speech recognition model, TinyASR, is the default of new instances: 32 languages, about 35 MB per language group and about 300 MB of memory. It is told the language of the speech; a request without one is recognised in the language of the system. Existing instances keep their model
 - (@GermanBluefox) The test page opens with HTTPS even if admin and the API use HTTP, so the browser allows the microphone: the port of the server accepts both
-- (@GermanBluefox) The test page shows which language the model expects and lets you choose another one; the status in the settings names the expected language, too
+- (@GermanBluefox) The test page and the tab "Live test" show which language the model expects and let you choose another one; the status in the settings names the expected language, too
 
 ### 0.3.0 (2026-12-25)
 

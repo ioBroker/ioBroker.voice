@@ -14,6 +14,7 @@ import { formatResponse, needsSegments, parseResponseFormat } from './formats';
 import { speechLanguage } from './languages';
 import { correctionInfo, LiveStream } from './liveStream';
 import { getBoundary, parseMultipart } from './multipart';
+import { TINYASR } from './modelFiles';
 import type { ExpectedLanguages } from './modelLanguages';
 import type { JobResult, Owner } from './scheduler';
 import { ModelDownloadingError } from './tinyasrPacks';
@@ -264,7 +265,14 @@ export class ApiServer {
             if (path === '/v1/models' && request.method === 'GET') {
                 sendJson(response, 200, {
                     object: 'list',
-                    data: [{ id: this.options.modelId, object: 'model', created: 0, owned_by: 'nvidia' }],
+                    data: [
+                        {
+                            id: this.options.modelId,
+                            object: 'model',
+                            created: 0,
+                            owned_by: this.options.modelId === TINYASR.id ? 'telegram' : 'nvidia',
+                        },
+                    ],
                 });
                 return;
             }

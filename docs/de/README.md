@@ -157,11 +157,13 @@ Der Tab ist eine Web-Komponente von [`@iobroker/web-components`](https://github.
 Der Live-Test schickt 16-Bit-Audio in Nachrichten von etwa 0,2 s (etwa 32 KB/s) und bekommt mit jeder Antwort die neuen Ergebnisse:
 
 ```js
-sendTo('voice.0', 'live', { action: 'start', language: 'de' });   // → { id, sampleRate, corrections }; language nur für Canary, optional
+sendTo('voice.0', 'live', { action: 'start', language: 'de' });   // → { id, sampleRate, corrections }; language für TinyASR und Canary, optional
 sendTo('voice.0', 'live', { action: 'audio', id, seq: 1, pcm });  // pcm: 16 kHz mono 16 Bit LE als base64 → { events }
 sendTo('voice.0', 'live', { action: 'stop', id, seq: 2 });        // → { events }
 sendTo('voice.0', 'live', { action: 'poll', id });                // → { events }, bis ein Ereignis "done" oder "error" kommt
 ```
+
+`{ action: 'info' }` liefert die Sprachen (`languages`), die man dem Modell nennen kann (`default` und `list`, `null` bei Parakeet). Während das Modell der Sprache heruntergeladen wird, liefert `start` einen `error` und den Fortschritt in Prozent als `preparing`: dann erneut fragen.
 
 Eine Sitzung ohne Nachricht für 15 s wird verworfen.
 

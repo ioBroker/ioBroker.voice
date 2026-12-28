@@ -11,6 +11,9 @@ const MAX_PENDING_SAMPLES = 16000 * 8;
 const FINISH_TIMEOUT = 120000;
 const TICK = 200;
 const POLL_INTERVAL = 400;
+/** How often to ask again while the instance downloads the model of the language */
+const PREPARE_INTERVAL = 1000;
+const LANGUAGE_KEY = 'voice-language';
 
 const TEXTS = {
     en: {
@@ -40,6 +43,12 @@ const TEXTS = {
         instanceError: 'The model cannot be used. See the status and the log of the instance.',
         askMic: 'Requesting the microphone…',
         active: 'Microphone on · the audio is recognized live',
+        activeLanguage: 'Microphone on · speak {language}',
+        language: 'Language you speak',
+        languageAuto: 'detected automatically',
+        languageDefault: '{language} (system language)',
+        languageHint: 'The model expects this language and writes down anything else wrongly.',
+        preparing: 'The instance downloads the model for {language}: {percent} %. The microphone starts by itself.',
         stopping: 'Stopping the microphone · the remaining audio is processed…',
         done: 'Microphone off · transcription finished',
         hidden: 'The microphone was stopped because the live test was hidden.',
@@ -85,6 +94,13 @@ const TEXTS = {
         instanceError: 'Das Modell kann nicht verwendet werden. Siehe Status und Log der Instanz.',
         askMic: 'Mikrofonzugriff wird angefragt…',
         active: 'Mikrofon an · das Audio wird live erkannt',
+        activeLanguage: 'Mikrofon an · erwartete Sprache: {language}',
+        language: 'Gesprochene Sprache',
+        languageAuto: 'wird automatisch erkannt',
+        languageDefault: '{language} (Systemsprache)',
+        languageHint: 'Das Modell erwartet diese Sprache und schreibt alles andere falsch auf.',
+        preparing:
+            'Die Instanz lädt das Modell für {language} herunter: {percent} %. Das Mikrofon startet danach von selbst.',
         stopping: 'Mikrofon wird gestoppt · restliches Audio wird verarbeitet…',
         done: 'Mikrofon aus · Transkription abgeschlossen',
         hidden: 'Das Mikrofon wurde gestoppt, weil der Live-Test ausgeblendet wurde.',
@@ -101,7 +117,7 @@ const TEXTS = {
         final: 'Satz abgeschlossen',
         partial: 'vorläufig',
         good: 'Gut',
-        bad: 'Schlect',
+        bad: 'Schlecht',
     },
 };
 
@@ -131,7 +147,10 @@ const STYLE = `
 button { font: inherit; font-weight: 500; padding: 6px 16px; border: 1px solid var(--iob-primary, #3399cc); border-radius: var(--iob-border-radius, 4px); background: var(--iob-primary, #3399cc); color: var(--iob-primary-contrast, #fff); cursor: pointer; }
 button.secondary { background: transparent; color: var(--iob-primary, #3399cc); }
 button:disabled { opacity: .45; cursor: default; }
-button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--iob-secondary, #164477); outline-offset: 2px; }
+select { font: inherit; padding: 5px 8px; border: 1px solid var(--iob-divider, rgba(128, 128, 128, .4)); border-radius: var(--iob-border-radius, 4px); background: var(--iob-paper, transparent); color: inherit; }
+select:disabled { opacity: .6; }
+[hidden] { display: none !important; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--iob-secondary, #164477); outline-offset: 2px; }
 .option { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; }
 .status { min-height: 1.4em; }
 .status.error { color: var(--iob-error, #d32f2f); }
@@ -152,6 +171,11 @@ const TEMPLATE = `
     <button id="stop" class="secondary" disabled></button>
     <button id="clear" class="secondary"></button>
     <label class="option"><input id="corrections" type="checkbox" checked disabled><span id="corrections-label"></span></label>
+  </div>
+  <div id="language-row" class="bar" hidden>
+    <label id="language-label" for="language"></label>
+    <select id="language"></select>
+    <span id="language-hint" class="note"></span>
   </div>
   <div id="status" class="status" role="status"></div>
   <div class="level" aria-hidden="true"><div id="level"></div></div>
@@ -194,14 +218,22 @@ class VoiceLive extends HTMLElement {
     #session = null;
     #shown = null;
     #corrections = null;
+    /** Answer of `info`: the languages of the model, null = it detects the language itself, undefined = not known */
+    #languages = undefined;
+    #languagesAsked = false;
     #subscribed = [];
     #onState = (id, state) => {
         if (id.endsWith('.alive')) {
             this.#alive = state ? !!state.val : null;
+            // the instance restarts with other settings: maybe with another model
+            if (!this.#alive) {
+                this.#languagesAsked = false;
+            }
         } else {
             this.#status = state?.val ? String(state.val) : '';
         }
         this.#update();
+        void this.#askLanguages();
     };
 
     constructor() {
@@ -221,6 +253,13 @@ class VoiceLive extends HTMLElement {
             }
         };
         this.$('corrections').onchange = () => this.#render();
+        this.$('language').onchange = () => {
+            try {
+                localStorage.setItem(LANGUAGE_KEY, this.$('language').value);
+            } catch {
+                // storage blocked
+            }
+        };
         // properties the host set before this class was defined
         for (const name of ['socket', 'settings', 'theme', 'editMode', 'dialogs', 'value']) {
             if (Object.prototype.hasOwnProperty.call(this, name)) {
@@ -319,7 +358,69 @@ class VoiceLive extends HTMLElement {
             this.$('metrics').textContent = this.#t('noMeasurement');
         }
         this.#setCorrections(this.#corrections);
+        this.#showLanguages();
         this.#render();
+        this.#update();
+    }
+
+    /** Asks the instance once, as soon as it can answer */
+    async #askLanguages() {
+        if (this.#languagesAsked || !this.#alive || (this.#status !== 'ready' && this.#status !== 'idle')) {
+            return;
+        }
+        this.#languagesAsked = true;
+        const instance = this.#instance;
+        try {
+            const answer = await this.#call({ action: 'info' });
+            if (instance === this.#instance && !answer?.error) {
+                this.#languages = answer?.languages;
+                this.#showLanguages();
+            }
+        } catch {
+            // asked again with the next change of the status
+            this.#languagesAsked = false;
+        }
+    }
+
+    #languageName(code) {
+        try {
+            return new Intl.DisplayNames([this.#lang], { type: 'language' }).of(code) || code;
+        } catch {
+            return code;
+        }
+    }
+
+    #showLanguages() {
+        const languages = this.#languages;
+        const select = this.$('language');
+        this.$('language-row').hidden = languages === undefined;
+        this.$('language-label').textContent = this.#t('language');
+        this.$('language-hint').textContent = languages ? this.#t('languageHint') : '';
+        if (!languages) {
+            select.replaceChildren(new Option(this.#t('languageAuto'), ''));
+        } else {
+            let chosen = select.value;
+            if (!languages.list.includes(chosen)) {
+                try {
+                    chosen = localStorage.getItem(LANGUAGE_KEY) || '';
+                } catch {
+                    chosen = '';
+                }
+            }
+            const names = languages.list
+                .map(code => [code, this.#languageName(code)])
+                .sort(([, a], [, b]) => a.localeCompare(b, this.#lang));
+            select.replaceChildren(
+                ...names.map(
+                    ([code, name]) =>
+                        new Option(
+                            code === languages.default ? this.#t('languageDefault', { language: name }) : name,
+                            code,
+                        ),
+                ),
+            );
+            select.value = languages.list.includes(chosen) ? chosen : languages.default;
+        }
         this.#update();
     }
 
@@ -387,6 +488,7 @@ class VoiceLive extends HTMLElement {
         this.#subscribed = [];
         this.#alive = null;
         this.#status = '';
+        this.#languagesAsked = false;
         // found again on the next connect: the element may come back with another socket
         this.#resolved = '';
     }
@@ -446,6 +548,7 @@ class VoiceLive extends HTMLElement {
         this.$('start').disabled = !!this.#session || !!blocker;
         this.$('stop').disabled = !this.#session?.node || this.#session.stopping;
         this.$('clear').disabled = !!this.#session;
+        this.$('language').disabled = !!this.#session || !this.#languages;
     }
 
     #say(text, kind = '') {
@@ -519,6 +622,7 @@ class VoiceLive extends HTMLElement {
             stopSent: false,
             finished: false,
             segments: new Map(),
+            language: this.$('language').value,
         };
         this.#session = session;
         this.#shown = session;
@@ -536,7 +640,17 @@ class VoiceLive extends HTMLElement {
                 await this.#releaseMicrophone(session);
                 return;
             }
-            const answer = await this.#call({ action: 'start' });
+            const start = { action: 'start', language: session.language || undefined };
+            let answer = await this.#call(start);
+            while (typeof answer?.preparing === 'number' && !session.finished) {
+                const language = this.#languageName(session.language);
+                this.#say(this.#t('preparing', { language, percent: answer.preparing }));
+                await new Promise(resolve => setTimeout(resolve, PREPARE_INTERVAL));
+                if (session.finished) {
+                    return;
+                }
+                answer = await this.#call(start);
+            }
             if (answer?.error) {
                 throw new Error(answer.error);
             }
@@ -567,7 +681,11 @@ class VoiceLive extends HTMLElement {
                 track.onended = () => void this.#stop(session);
             }
             session.timer = setInterval(() => void this.#tick(session), TICK);
-            this.#say(this.#t('active'));
+            this.#say(
+                session.language
+                    ? this.#t('activeLanguage', { language: this.#languageName(session.language) })
+                    : this.#t('active'),
+            );
         } catch (error) {
             this.#fail(session, error);
         }

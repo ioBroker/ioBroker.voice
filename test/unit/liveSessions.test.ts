@@ -4,6 +4,7 @@ import { createCorrector } from '../../src/lib/corrections';
 import type { EngineResult } from '../../src/lib/engine';
 import { LiveSessions } from '../../src/lib/liveSessions';
 import type { JobResult } from '../../src/lib/scheduler';
+import { ModelDownloadingError } from '../../src/lib/tinyasrPacks';
 import { Transcriber, type EngineLike } from '../../src/lib/transcriber';
 import { tone } from './helpers';
 
@@ -29,7 +30,7 @@ function pcm16(samples: Float32Array): string {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Answer = Record<string, any>;
 
-function create(options: { maxClients?: number; otherClients?: number; unavailable?: string } = {}): {
+function create(options: { maxClients?: number; otherClients?: number; unavailable?: string; prepare?: () => Promise<void> } = {}): {
     live: LiveSessions;
     results: JobResult[];
     engine: FakeEngine;
@@ -43,12 +44,14 @@ function create(options: { maxClients?: number; otherClients?: number; unavailab
         ffmpegPath: () => '',
         useHints: true,
         unavailable: () => options.unavailable,
+        prepare: options.prepare,
         onResult: result => results.push(result),
     });
     const live = new LiveSessions({
         transcriber,
         session: { threshold: 0.008, interval: 1, silence: 0.5 },
         maxClients: options.maxClients ?? 2,
+        languages: { default: 'de', list: ['de', 'ru'] },
         otherClients: () => options.otherClients ?? 0,
     });
     return { live, results, engine };
@@ -70,7 +73,7 @@ describe('LiveSessions', () => {
     it('recognizes the audio of admin with intermediate and final results', async () => {
         const context = create();
         live = context.live;
-        const start = live.handle({ action: 'start' });
+        const start = await live.handle({ action: 'start' });
         assert.equal(typeof start.id, 'string');
         assert.equal(start.sampleRate, 16000);
         assert.deepEqual(start.corrections, { enabled: true, rules: 1 });
@@ -111,7 +114,7 @@ describe('LiveSessions', () => {
         ]) {
             const context = create();
             live = context.live;
-            const id = live.handle({ action: 'start', language }).id as string;
+            const id = (await live.handle({ action: 'start', language })).id as string;
             const events: Answer[] = [];
             events.push(...live.handle({ action: 'audio', id, seq: 1, pcm: pcm16(tone(1, 16000, 200, 0.3)) }).events);
             events.push(...(live.handle({ action: 'stop', id, seq: 2 }).events as Answer[]));
@@ -128,11 +131,11 @@ describe('LiveSessions', () => {
 
     it('fails on a lost audio message and on invalid audio', async () => {
         live = create().live;
-        const lost = live.handle({ action: 'start' }).id as string;
+        const lost = (await live.handle({ action: 'start' })).id as string;
         const answer = live.handle({ action: 'audio', id: lost, seq: 2, pcm: pcm16(tone(0.1, 16000)) });
         assert.match((answer.events as Answer[])[0].message, /lost/);
 
-        const invalid = live.handle({ action: 'start' }).id as string;
+        const invalid = (await live.handle({ action: 'start' })).id as string;
         const odd = live.handle({
             action: 'audio',
             id: invalid,
@@ -143,20 +146,34 @@ describe('LiveSessions', () => {
         assert.equal(live.size, 0);
     });
 
-    it('limits the live tests together with the test page', () => {
+    it('limits the live tests together with the test page', async () => {
         live = create({ maxClients: 2, otherClients: 1 }).live;
-        assert.equal(typeof live.handle({ action: 'start' }).id, 'string');
-        assert.match(String(live.handle({ action: 'start' }).error), /at the same time/);
+        assert.equal(typeof (await live.handle({ action: 'start' })).id, 'string');
+        assert.match(String((await live.handle({ action: 'start' })).error), /at the same time/);
     });
 
-    it('does not start while the model is not available', () => {
+    it('does not start while the model is not available', async () => {
         live = create({ unavailable: 'The model is being downloaded' }).live;
-        assert.equal(live.handle({ action: 'start' }).error, 'The model is being downloaded');
+        assert.equal((await live.handle({ action: 'start' })).error, 'The model is being downloaded');
     });
 
-    it('cancels a session and rejects unknown actions', () => {
+    it('tells the languages and the progress while the model of one is downloaded', async () => {
+        let error: Error | undefined = new ModelDownloadingError('ru', 40);
+        live = create({ prepare: () => (error ? Promise.reject(error) : Promise.resolve()) }).live;
+        assert.deepEqual(await live.handle({ action: 'info' }), { languages: { default: 'de', list: ['de', 'ru'] } });
+        const waiting = await live.handle({ action: 'start', language: 'ru' });
+        assert.equal(waiting.preparing, 40);
+        assert.match(String(waiting.error), /is being downloaded/, 'callers that do not know "preparing" get an error');
+        assert.equal(live.size, 0);
+        error = new Error('no space');
+        assert.deepEqual(await live.handle({ action: 'start', language: 'ru' }), { error: 'no space' });
+        error = undefined;
+        assert.equal(typeof (await live.handle({ action: 'start', language: 'ru' })).id, 'string');
+    });
+
+    it('cancels a session and rejects unknown actions', async () => {
         live = create().live;
-        const id = live.handle({ action: 'start' }).id as string;
+        const id = (await live.handle({ action: 'start' })).id as string;
         assert.match(String(live.handle({ action: 'nope', id }).error), /Unknown action/);
         assert.deepEqual(live.handle({ action: 'cancel', id }), {});
         assert.equal(live.size, 0);
