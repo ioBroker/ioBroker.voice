@@ -16,6 +16,12 @@ const TEXTS = {
     error: { en: 'error', de: 'Fehler' },
     modelDir: { en: 'Model directory', de: 'Modellverzeichnis' },
     threads: { en: 'CPU threads', de: 'CPU-Threads' },
+    language: { en: 'Expected language', de: 'Erwartete Sprache' },
+    languageDetected: { en: 'is detected by the model', de: 'erkennt das Modell selbst' },
+    languageExpected: {
+        en: '%s, if the request does not name another one',
+        de: '%s, wenn die Anfrage keine andere nennt',
+    },
     endpoint: { en: 'OpenAI-compatible API', de: 'OpenAI-kompatible API' },
     testPage: { en: 'Test page', de: 'Testseite' },
     testPageOff: { en: 'disabled', de: 'deaktiviert' },

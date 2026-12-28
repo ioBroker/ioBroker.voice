@@ -9,6 +9,7 @@ import { ApiServer } from '../../src/lib/apiServer';
 import { createCorrector } from '../../src/lib/corrections';
 import type { EngineResult } from '../../src/lib/engine';
 import type { JobResult } from '../../src/lib/scheduler';
+import { ModelDownloadingError } from '../../src/lib/tinyasrPacks';
 import { Transcriber, type EngineLike } from '../../src/lib/transcriber';
 import { TEST_CERT, TEST_KEY } from './certificate';
 import { makeWav, silentLog, tone } from './helpers';
@@ -37,6 +38,7 @@ async function startServer(
     apiKey = '',
     unavailable: () => string | undefined = () => undefined,
     optionalTls?: { key: string; cert: string },
+    prepare?: (language?: string) => Promise<void>,
 ): Promise<{ server: ApiServer; engine: FakeEngine; base: string; results: JobResult[] }> {
     const engine = new FakeEngine();
     const results: JobResult[] = [];
@@ -47,6 +49,7 @@ async function startServer(
         ffmpegPath: () => '',
         useHints: true,
         unavailable,
+        prepare,
         onResult: result => results.push(result),
     });
     const server = new ApiServer({
@@ -57,6 +60,7 @@ async function startServer(
         testPage: true,
         publicDir: join(__dirname, '..', '..', 'public'),
         maxClients: 2,
+        languages: { default: 'de', list: ['de', 'ru'] },
         session: { threshold: 0.008, interval: 1, silence: 0.5 },
         transcriber,
         modelId: 'parakeet-tdt-0.6b-v3',
@@ -88,6 +92,7 @@ describe('ApiServer', () => {
         assert.equal(health.ready, true);
         assert.equal(health.auth, false);
         assert.equal(health.corrections.rules, 1);
+        assert.deepEqual(health.languages, { default: 'de', list: ['de', 'ru'] });
         const models = await json(await fetch(`${context.base}/v1/models`));
         assert.equal(models.data[0].id, 'parakeet-tdt-0.6b-v3');
     });
@@ -225,6 +230,31 @@ describe('ApiServer', () => {
             context.engine.calls.every(call => call.language === 'ru'),
             'the language of hello goes to the model',
         );
+    });
+
+    it('waits with ready until the model of the language is there', async () => {
+        const asked: (string | undefined)[] = [];
+        context = await startServer('', undefined, undefined, language => {
+            asked.push(language);
+            return asked.length === 1 ? Promise.reject(new ModelDownloadingError('ru', 40)) : Promise.resolve();
+        });
+        const socket = new WebSocket(`${context.base.replace('http', 'ws')}/audio`, { origin: context.base });
+        const messages: { type: string; percent?: number }[] = [];
+        const ready = new Promise<void>((resolve, reject) => {
+            socket.on('message', raw => {
+                messages.push(JSON.parse(raw.toString()));
+                if (messages.at(-1)?.type === 'ready') {
+                    resolve();
+                }
+            });
+            socket.on('close', () => reject(new Error('closed')));
+        });
+        socket.once('open', () => socket.send(JSON.stringify({ type: 'hello', language: 'ru' })));
+        await ready;
+        assert.deepEqual(messages[0], { type: 'preparing', percent: 40 });
+        assert.equal(messages.length, 2);
+        assert.deepEqual(asked, ['ru', 'ru']);
+        socket.terminate();
     });
 
     it('rejects WebSocket clients with a wrong key or another origin', async () => {
