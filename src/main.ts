@@ -225,6 +225,7 @@ export class VoiceAdapter extends Adapter {
             transcriber: this.transcriber,
             session: this.sessionOptions(),
             maxClients: this.maxClients(),
+            languages: expectedLanguages(this.model.id, this.systemLanguage),
             otherClients: () => this.server?.clients ?? 0,
         });
 
@@ -803,7 +804,7 @@ export class VoiceAdapter extends Adapter {
                     break;
                 case 'live':
                     // live test of admin, see LiveSessions
-                    response = this.live ? this.live.handle(obj.message) : { error: this.t('notReady') };
+                    response = this.live ? await this.live.handle(obj.message) : { error: this.t('notReady') };
                     break;
                 case 'generateApiKey':
                     response = { native: { apiKey: `sk-iob-${randomBytes(24).toString('base64url')}` } };

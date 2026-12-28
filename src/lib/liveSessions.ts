@@ -4,6 +4,8 @@ import { pcm16ToFloat, SAMPLE_RATE } from './audio';
 import type { SessionOptions } from './audioSession';
 import { speechLanguage } from './languages';
 import { correctionInfo, LiveStream, type LiveEvent } from './liveStream';
+import type { ExpectedLanguages } from './modelLanguages';
+import { ModelDownloadingError } from './tinyasrPacks';
 import type { Transcriber } from './transcriber';
 import { adapterTimers } from './timers';
 
@@ -18,6 +20,8 @@ export interface LiveSessionsOptions {
     transcriber: Transcriber;
     session: SessionOptions;
     maxClients: number;
+    /** The languages the model can be told; undefined if it detects the language itself */
+    languages?: ExpectedLanguages;
     /** Live tests of other transports (WebSocket of the test page): they count for `maxClients` too */
     otherClients?: () => number;
 }
@@ -30,7 +34,7 @@ export interface LiveRequest {
     seq?: unknown;
     /** 16 kHz mono, 16-bit little-endian PCM as base64 */
     pcm?: unknown;
-    /** `start`: language of the speech (ISO 639-1), for a model that must be told it (Canary) */
+    /** `start`: language of the speech (ISO 639-1), for a model that must be told it (TinyASR, Canary) */
     language?: unknown;
 }
 
@@ -47,7 +51,9 @@ interface Session {
  * HTTPS while the server is not. The browser sends one message at a time and gets the events since its previous
  * message as answer:
  *
- * - `{ action: 'start', language? }` → `{ id, sampleRate, corrections }`
+ * - `{ action: 'info' }` → `{ languages: { default, list } }`, null if the model detects the language itself
+ * - `{ action: 'start', language? }` → `{ id, sampleRate, corrections }`, or `{ error, preparing }` with the percent of
+ *   the download while the model of the language is fetched: then ask again
  * - `{ action: 'audio', id, seq, pcm }` → `{ events }`
  * - `{ action: 'stop', id, seq }` → `{ events }`, then `poll` until an event `done` or `error`
  * - `{ action: 'poll', id }` → `{ events }`
@@ -56,6 +62,7 @@ interface Session {
 export class LiveSessions {
     private readonly sessions = new Map<string, Session>();
     private timer: NodeJS.Timeout | null = null;
+    private closed = false;
 
     public constructor(private readonly options: LiveSessionsOptions) {}
 
@@ -70,8 +77,11 @@ export class LiveSessions {
         return count;
     }
 
-    public handle(message: unknown): Record<string, unknown> {
+    public handle(message: unknown): Record<string, unknown> | Promise<Record<string, unknown>> {
         const request = (message && typeof message === 'object' ? message : {}) as LiveRequest;
+        if (request.action === 'info') {
+            return { languages: this.options.languages ?? null };
+        }
         if (request.action === 'start') {
             return this.start(speechLanguage(request.language));
         }
@@ -105,6 +115,7 @@ export class LiveSessions {
 
     /** Ends all live tests, e.g. when the adapter stops */
     public closeAll(): void {
+        this.closed = true;
         for (const session of this.sessions.values()) {
             session.stream.close();
         }
@@ -112,11 +123,22 @@ export class LiveSessions {
         this.stopTimer();
     }
 
-    private start(language: string | undefined): Record<string, unknown> {
+    private async start(language: string | undefined): Promise<Record<string, unknown>> {
         const { transcriber } = this.options;
         const reason = transcriber.unavailableReason;
         if (reason) {
             return { error: reason };
+        }
+        try {
+            await transcriber.prepare(language);
+        } catch (error) {
+            return {
+                error: (error as Error).message,
+                ...(error instanceof ModelDownloadingError ? { preparing: error.percent } : {}),
+            };
+        }
+        if (this.closed) {
+            return { error: 'The instance stops' };
         }
         if (this.size + (this.options.otherClients?.() ?? 0) >= this.options.maxClients) {
             return { error: `At most ${this.options.maxClients} live tests can run at the same time` };
