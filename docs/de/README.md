@@ -167,9 +167,9 @@ Eine Sitzung ohne Nachricht für 15 s wird verworfen.
 
 ## Testseite
 
-Mit der Option **Testseite aktivieren** zeigt der Server unter `http://<host>:9999/` eine Seite, die das Mikrofon-Audio an den Adapter schickt und den erkannten Text live anzeigt, mit Zwischenergebnissen. Browser erlauben das Mikrofon nur auf HTTPS-Seiten oder auf `localhost`: In den Instanz-Einstellungen **HTTPS** aktivieren und ein Zertifikat wählen, oder die Seite über einen Reverse-Proxy mit HTTPS öffnen.
+Mit der Option **Testseite aktivieren** zeigt der Server unter `https://<host>:9999/` eine Seite, die das Mikrofon-Audio an den Adapter schickt und den erkannten Text live anzeigt, mit Zwischenergebnissen. Browser erlauben das Mikrofon nur auf HTTPS-Seiten oder auf `localhost`. Deshalb nimmt der Server auf seinem Port auch dann HTTPS an, wenn die Option **HTTPS** aus ist, mit dem Zertifikat der Einstellungen oder dem Standardzertifikat von ioBroker; eine mit `http://` geöffnete Seite wechselt selbst zu HTTPS. Das Standardzertifikat ist selbst signiert: Die Warnung des Browsers einmal bestätigen. Die API bleibt mit `http://` erreichbar. Mit der Option **HTTPS** nimmt der Server ausschließlich HTTPS an.
 
-Der Button **Testseite öffnen** in den Instanz-Einstellungen nimmt den Hostnamen, unter dem der Browser den Admin erreicht, wenn der Admin auf demselben Host läuft und nicht hinter einem Reverse-Proxy steht. Ist der Admin als `http://localhost:8081` geöffnet, öffnet sich die Testseite als `http://localhost:9999/` und das Mikrofon funktioniert ohne HTTPS; ein Hostname passt außerdem besser zum Zertifikat als die IP-Adresse. Der Status in den Instanz-Einstellungen warnt, wenn der Browser das Mikrofon unter der Adresse der Testseite sperren wird, und die Testseite selbst sagt es ebenfalls.
+Der Button **Testseite öffnen** in den Instanz-Einstellungen nimmt den Hostnamen, unter dem der Browser den Admin erreicht, wenn der Admin auf demselben Host läuft und nicht hinter einem Reverse-Proxy steht. Ist der Admin als `http://localhost:8081` geöffnet, öffnet sich die Testseite als `http://localhost:9999/` und das Mikrofon funktioniert ohne HTTPS; sonst öffnet sie sich mit HTTPS, auch wenn der Admin HTTP verwendet. Ein Hostname passt außerdem besser zum Zertifikat als die IP-Adresse. Der Status in den Instanz-Einstellungen warnt, wenn der Browser das Mikrofon unter der Adresse der Testseite sperren wird, und die Testseite selbst sagt es ebenfalls.
 
 Die Seite erkennt das Satzende über einen einfachen Pegel (**Stille, die einen Satz beendet**). Auf einem Raspberry Pi ist ein Intervall von 2-3 s für Zwischenergebnisse besser, weil jedes Zwischenergebnis den ganzen Satz neu erkennt.
 
@@ -183,7 +183,7 @@ Wörter, die das Modell regelmäßig falsch erkennt, lassen sich ersetzen. Jede 
 |---|---|---|
 | IP-Adresse, Port | 0.0.0.0, 9999 | Adresse des Servers. 0.0.0.0 macht ihn im ganzen Netzwerk erreichbar |
 | API-Schlüssel | leer | Clients müssen ihn als `Authorization: Bearer <key>` senden. Empfohlen, wenn das Netzwerk nicht vertrauenswürdig ist |
-| HTTPS | aus | Nötig für das Mikrofon der Testseite auf anderen Rechnern |
+| HTTPS | aus | Nur HTTPS annehmen. Wenn aus, nimmt der Server HTTP an und für das Mikrofon der Testseite auch HTTPS auf demselben Port |
 | Modellverzeichnis | `iobroker-data/voice/models` | Z. B. ein Verzeichnis auf einer SSD. Es ist nicht Teil des ioBroker-Backups |
 | CPU-Threads | 0 (automatisch) | Kerne - 1, höchstens 4. Auf einem ausgelasteten Host können weniger Threads schneller sein |
 | Entladen nach Leerlauf-Minuten | 0 | Gibt den Speicher frei, wenn das Modell nicht genutzt wird. Erneutes Laden dauert einige Sekunden |

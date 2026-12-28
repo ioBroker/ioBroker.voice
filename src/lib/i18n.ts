@@ -23,6 +23,10 @@ const TEXTS = {
         en: 'At this address the browser blocks the microphone: it allows it only with HTTPS or on localhost. Enable HTTPS in the tab "Server", or open %s in a browser on the ioBroker host.',
         de: 'Unter dieser Adresse sperrt der Browser das Mikrofon: Er erlaubt es nur mit HTTPS oder auf localhost. Aktivieren Sie HTTPS im Tab "Server" oder öffnen Sie %s in einem Browser auf dem ioBroker-Host.',
     },
+    testPageCertificate: {
+        en: 'If the browser warns about the certificate, confirm it once ("Advanced"): the certificate of ioBroker is self-signed.',
+        de: 'Warnt der Browser vor dem Zertifikat, bestätigen Sie es einmal ("Erweitert"): Das Zertifikat von ioBroker ist selbst signiert.',
+    },
     queue: { en: 'Waiting requests', de: 'Wartende Anfragen' },
     assistantTitle: { en: 'Use it in ioBroker.assistant', de: 'Verwendung in ioBroker.assistant' },
     assistantText: {

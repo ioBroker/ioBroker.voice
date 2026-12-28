@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { request as httpsRequest } from 'node:https';
+import { connect } from 'node:net';
 import { join } from 'node:path';
 
 import WebSocket from 'ws';
@@ -8,6 +10,7 @@ import { createCorrector } from '../../src/lib/corrections';
 import type { EngineResult } from '../../src/lib/engine';
 import type { JobResult } from '../../src/lib/scheduler';
 import { Transcriber, type EngineLike } from '../../src/lib/transcriber';
+import { TEST_CERT, TEST_KEY } from './certificate';
 import { makeWav, silentLog, tone } from './helpers';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -33,6 +36,7 @@ class FakeEngine implements EngineLike {
 async function startServer(
     apiKey = '',
     unavailable: () => string | undefined = () => undefined,
+    optionalTls?: { key: string; cert: string },
 ): Promise<{ server: ApiServer; engine: FakeEngine; base: string; results: JobResult[] }> {
     const engine = new FakeEngine();
     const results: JobResult[] = [];
@@ -48,6 +52,7 @@ async function startServer(
     const server = new ApiServer({
         bind: '127.0.0.1',
         port: 0,
+        optionalTls,
         apiKey,
         testPage: true,
         publicDir: join(__dirname, '..', '..', 'public'),
@@ -237,5 +242,84 @@ describe('ApiServer', () => {
                 foreign.once('error', reject);
             }),
         );
+    });
+});
+
+/** Like a browser that accepted the self-signed certificate */
+function httpsCall(url: string, body?: Buffer): Promise<{ status?: number; text: string }> {
+    return new Promise((resolve, reject) => {
+        const request = httpsRequest(
+            url,
+            { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'audio/wav' }, ca: TEST_CERT, agent: false },
+            response => {
+                const chunks: Buffer[] = [];
+                response.on('data', chunk => chunks.push(chunk));
+                response.on('end', () =>
+                    resolve({ status: response.statusCode, text: Buffer.concat(chunks).toString('utf8') }),
+                );
+            },
+        );
+        request.on('error', reject);
+        request.end(body);
+    });
+}
+
+describe('ApiServer with HTTP and HTTPS on one port', () => {
+    let context: Awaited<ReturnType<typeof startServer>>;
+    let secure: string;
+    beforeEach(async () => {
+        context = await startServer('', undefined, { key: TEST_KEY, cert: TEST_CERT });
+        secure = context.base.replace('http:', 'https:');
+    });
+    afterEach(async () => {
+        await context.server.stop();
+    });
+
+    it('answers both and tells the page the port of HTTPS', async () => {
+        const plain = await json(await fetch(`${context.base}/health`));
+        assert.equal(plain.securePort, context.server.address);
+        const page = await httpsCall(`${secure}/`);
+        assert.equal(page.status, 200);
+        assert.match(page.text, /app\.js/);
+    });
+
+    it('takes large uploads over both', async () => {
+        // 15 s of 48 kHz: many packets, so nothing may get lost after the first one
+        const wav = makeWav([tone(15, 48000, 200, 0.3)], 48000);
+        const plain = await fetch(`${context.base}/v1/audio/transcriptions`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'audio/wav' },
+            body: wav,
+        });
+        assert.equal((await json(plain)).text, 'ioBroker hat 15.0 sekunden gehört');
+        const tls = await httpsCall(`${secure}/v1/audio/transcriptions`, wav);
+        assert.equal(JSON.parse(tls.text).text, 'ioBroker hat 15.0 sekunden gehört');
+    });
+
+    it('accepts the WebSocket over both', async () => {
+        for (const base of [context.base, secure]) {
+            const socket = new WebSocket(`${base.replace('http', 'ws')}/audio`, { origin: base, ca: TEST_CERT });
+            const answer = new Promise<string>((resolve, reject) => {
+                socket.once('message', raw => resolve(raw.toString()));
+                socket.once('error', reject);
+            });
+            socket.once('open', () => socket.send(JSON.stringify({ type: 'hello' })));
+            assert.equal(JSON.parse(await answer).type, 'ready');
+            socket.terminate();
+        }
+    });
+
+    it('survives garbage and stops with silent connections', async () => {
+        const silent = connect(context.server.address, '127.0.0.1');
+        await new Promise(resolve => silent.once('connect', resolve));
+        const garbage = connect(context.server.address, '127.0.0.1');
+        garbage.on('error', () => undefined);
+        garbage.write(Buffer.from([0x16, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
+        await new Promise(resolve => garbage.resume().once('close', resolve));
+        assert.equal((await fetch(`${context.base}/health`)).status, 200);
+        const closed = new Promise(resolve => silent.resume().once('close', resolve));
+        silent.on('error', () => undefined);
+        await context.server.stop();
+        await closed;
     });
 });
