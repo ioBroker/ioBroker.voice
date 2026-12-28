@@ -101,7 +101,7 @@
                 "secure": {
                     "type": "checkbox",
                     "label": "HTTPS",
-                    "help": "Browsers allow the microphone of the test page only with HTTPS (or on localhost)",
+                    "help": "The server accepts only HTTPS. Without this option it accepts HTTP and, for the microphone of the test page, HTTPS on the same port",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,

@@ -9,7 +9,7 @@
   "Empty: no key needed. Otherwise clients send it as \"Authorization: Bearer <key>\"": "Vacío: no se necesita clave. Si no, los clientes la envían como \"Authorization: Bearer <key>\"",
   "Generate key": "Generar clave",
   "HTTPS": "HTTPS",
-  "Browsers allow the microphone of the test page only with HTTPS (or on localhost)": "Los navegadores solo permiten el micrófono de la página de prueba con HTTPS (o en localhost)",
+  "The server accepts only HTTPS. Without this option it accepts HTTP and, for the microphone of the test page, HTTPS on the same port": "El servidor solo acepta HTTPS. Sin esta opción acepta HTTP y, para el micrófono de la página de prueba, también HTTPS en el mismo puerto",
   "Model": "Modelo",
   "TinyASR recognizes 32 languages and needs about 300 MB of memory. The model of the system language (about 35 MB) is downloaded at the first start, the one of another language when it is first asked for. NVIDIA Parakeet TDT 0.6B v3 (about 670 MB) recognizes 25 European languages, detects the language itself and needs about 1.1 GB of memory.": "TinyASR reconoce 32 idiomas y necesita unos 300 MB de memoria. El modelo del idioma del sistema (unos 35 MB) se descarga en el primer inicio, el de otro idioma con la primera solicitud. NVIDIA Parakeet TDT 0.6B v3 (unos 670 MB) reconoce 25 idiomas europeos, detecta el idioma por sí mismo y necesita unos 1,1 GB de memoria.",
   "Model directory": "Directorio del modelo",

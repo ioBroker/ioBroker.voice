@@ -2,7 +2,7 @@
 const TEXTS = {
   en: {
     title: 'Live speech recognition',
-    intro: 'German, English and 23 more European languages. The ioBroker host transcribes the audio of your microphone; it is not stored.',
+    intro: 'The ioBroker host transcribes the audio of your microphone; it is not stored.',
     key: 'API key',
     start: 'Start microphone', stop: 'Stop microphone', clear: 'Clear text',
     applyCorrections: 'Apply the correction dictionary',
@@ -41,7 +41,7 @@ const TEXTS = {
   },
   de: {
     title: 'Live-Spracherkennung',
-    intro: 'Deutsch, Englisch und 23 weitere europäische Sprachen. Der ioBroker-Host transkribiert das Audio deines Mikrofons; es wird nicht gespeichert.',
+    intro: 'Der ioBroker-Host transkribiert das Audio deines Mikrofons; es wird nicht gespeichert.',
     key: 'API-Schlüssel',
     start: 'Mikrofon starten', stop: 'Mikrofon stoppen', clear: 'Text löschen',
     applyCorrections: 'Korrekturwörterbuch anwenden',
@@ -124,6 +124,12 @@ async function health() {
   try {
     // Without a secure context the browser hides getUserMedia and AudioWorklet: HTTPS or localhost is needed
     if (!window.isSecureContext) {
+      // The server accepts HTTPS on the same port (not behind a reverse proxy or a mapped port)
+      const { securePort } = await (await fetch('health')).json();
+      if (securePort && location.protocol === 'http:' && String(securePort) === location.port) {
+        location.replace(`https://${location.host}${location.pathname}`);
+        return;
+      }
       throw new Error(t('needsSecure', { local: `http://localhost${location.port ? `:${location.port}` : ''}/` }));
     }
     if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) throw new Error(t('needsBrowser'));

@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
+import { createSecureContext } from 'node:tls';
 import { promisify } from 'node:util';
 
 import {
@@ -17,6 +18,7 @@ import { pcm16ToFloat, resample, RequestError, sanitize } from './lib/audio';
 import { createCorrector } from './lib/corrections';
 import { Engine, type EngineState } from './lib/engine';
 import { downloadFfmpegStatic, ffmpegStaticPath } from './lib/ffmpegStatic';
+import type { TlsKeys } from './lib/dualProtocol';
 import { translate, type TextId } from './lib/i18n';
 import { speechLanguage } from './lib/languages';
 import { LiveSessions } from './lib/liveSessions';
@@ -34,7 +36,7 @@ import {
 } from './lib/modelFiles';
 import { CUSTOM_VOICE_NAME, PiperTts } from './lib/piperTts';
 import { DEFAULT_STEPS, isSupertonicVoice, MAX_STEPS, MIN_STEPS, SupertonicTts } from './lib/supertonicTts';
-import { directAdminHost, isSecureContextUrl, selectLanAddress } from './lib/network';
+import { directAdminHost, isLoopbackHost, isSecureContextUrl, selectLanAddress } from './lib/network';
 import type { JobResult } from './lib/scheduler';
 import { adapterTimers } from './lib/timers';
 import { LanguagePacks, packDir, packSpec, tinyAsrPack } from './lib/tinyasrPacks';
@@ -105,6 +107,8 @@ export class VoiceAdapter extends Adapter {
     /** Data directory of the instance; the old one of ai-parakeet if it could not be moved */
     private dataDir = '';
     private port = DEFAULT_PORT;
+    /** The server accepts HTTPS, too, although the setting HTTPS is off */
+    private testPageHttps = false;
     private serverRunning = false;
     private modelState: 'checking' | 'downloading' | 'verifying' | 'available' | 'error' = 'checking';
     private modelError = '';
@@ -254,9 +258,40 @@ export class VoiceAdapter extends Adapter {
         return Math.round(num(this.config.maxClients, 4, 1, 64));
     }
 
+    /**
+     * The certificate for HTTPS of the test page while the setting HTTPS is off: the one of the settings, else the
+     * default one of ioBroker. Without a usable certificate the server speaks only HTTP.
+     */
+    private async testPageCertificate(): Promise<TlsKeys | undefined> {
+        const cfg = this.config;
+        if (cfg.testPage === false || cfg.secure) {
+            return undefined;
+        }
+        const publicName = cfg.certPublic || 'defaultPublic';
+        const privateName = cfg.certPrivate || 'defaultPrivate';
+        try {
+            const stored = await this.getForeignObjectAsync('system.certificates');
+            const names = (stored?.native?.certificates ?? {}) as Record<string, unknown>;
+            if (!names[publicName] || !names[privateName]) {
+                throw new Error(`"${publicName}" or "${privateName}" does not exist`);
+            }
+            const [found] = await this.getCertificatesAsync(publicName, privateName, cfg.certChained);
+            if (!found?.key || !found.cert) {
+                throw new Error('certificates not found');
+            }
+            const keys = { key: found.key, cert: found.cert, ca: found.ca || undefined } as TlsKeys;
+            // throws if the key does not match or is too weak
+            createSecureContext(keys);
+            return keys;
+        } catch (e) {
+            this.log.info(`The test page has no HTTPS, no usable certificate: ${e.message}`);
+            return undefined;
+        }
+    }
+
     private async startServer(): Promise<void> {
         const cfg = this.config;
-        let tls: { key: string; cert: string; ca?: string } | undefined;
+        let tls: TlsKeys | undefined;
         if (cfg.secure) {
             try {
                 const [certificates] = await this.getCertificatesAsync(
@@ -273,10 +308,13 @@ export class VoiceAdapter extends Adapter {
                 return;
             }
         }
+        const optionalTls = await this.testPageCertificate();
+        this.testPageHttps = !!optionalTls;
         this.server = new ApiServer({
             bind: (cfg.bind || '').trim(),
             port: this.port,
             tls,
+            optionalTls,
             apiKey: (cfg.apiKey || '').trim(),
             testPage: cfg.testPage !== false,
             publicDir: join(__dirname, '..', 'public'),
@@ -299,7 +337,7 @@ export class VoiceAdapter extends Adapter {
             const base = this.baseUrl();
             await this.setState('info.endpoint', `${base}/v1`, true);
             this.log.info(
-                `OpenAI-compatible API at ${base}/v1${cfg.testPage !== false ? `, test page at ${base}/` : ''}`,
+                `OpenAI-compatible API at ${base}/v1${cfg.testPage !== false ? `, test page at ${this.testPageBase()}/` : ''}`,
             );
             if (WILDCARD_ADDRESSES.includes((cfg.bind || '').trim()) && !(cfg.apiKey || '').trim()) {
                 this.log.info(
@@ -326,6 +364,12 @@ export class VoiceAdapter extends Adapter {
         return `${this.config.secure ? 'https' : 'http'}://${host}:${this.port}`;
     }
 
+    /** HTTPS even if the API uses HTTP: the browser needs it for the microphone, except on localhost */
+    private testPageBase(host = this.publicHost()): string {
+        const base = this.baseUrl(host);
+        return this.testPageHttps && !isLoopbackHost(host) ? base.replace(/^http:/, 'https:') : base;
+    }
+
     /**
      * Address of the test page for the browser that shows admin. If the browser reaches this host directly,
      * the page gets the same host name as admin: "localhost" gives the microphone without HTTPS, and a
@@ -348,7 +392,7 @@ export class VoiceAdapter extends Adapter {
                 // use the address in the network
             }
         }
-        return `${this.baseUrl(host)}/`;
+        return `${this.testPageBase(host)}/`;
     }
 
     // ---------------------------------------------------------------- model
@@ -524,7 +568,9 @@ export class VoiceAdapter extends Adapter {
         }
         const link = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(url)}</a>`;
         if (isSecureContextUrl(url)) {
-            return link;
+            return this.testPageHttps && url.startsWith('https:')
+                ? `${link}<br><span style="opacity:.7">${escapeHtml(this.t('testPageCertificate'))}</span>`
+                : link;
         }
         const local = `http://localhost:${this.port}/`;
         return `${link}<br><span style="color:#ed6c02">⚠ ${escapeHtml(this.t('testPageInsecure', local))}</span>`;

@@ -8,6 +8,7 @@ import { WebSocketServer, WebSocket, type RawData } from 'ws';
 
 import { RequestError, SAMPLE_RATE } from './audio';
 import type { SessionOptions } from './audioSession';
+import { acceptHttpsToo, type TlsKeys } from './dualProtocol';
 import type { EngineLogger } from './engine';
 import { formatResponse, needsSegments, parseResponseFormat } from './formats';
 import { speechLanguage } from './languages';
@@ -23,7 +24,10 @@ const MAX_BODY_BYTES = 64 * 1024 * 1024;
 export interface ApiServerOptions {
     bind: string;
     port: number;
-    tls?: { key: string; cert: string; ca?: string };
+    /** Only HTTPS */
+    tls?: TlsKeys;
+    /** HTTP and HTTPS on the same port: the browser allows the microphone of the test page only with HTTPS */
+    optionalTls?: TlsKeys;
     /** '' = no key needed */
     apiKey: string;
     testPage: boolean;
@@ -125,6 +129,7 @@ function readBody(request: IncomingMessage, limit: number): Promise<Buffer> {
 export class ApiServer {
     private server: Server | null = null;
     private wss: WebSocketServer | null = null;
+    private closeSockets: (() => void) | undefined;
 
     public constructor(private readonly options: ApiServerOptions) {}
 
@@ -152,6 +157,10 @@ export class ApiServer {
         // Only the upload is limited: the transcription of a long recording on a slow CPU may take longer
         server.requestTimeout = 5 * 60_000;
         server.headersTimeout = 60_000;
+        this.closeSockets =
+            !tls && this.options.optionalTls
+                ? acceptHttpsToo(server, this.options.optionalTls, this.options.log)
+                : undefined;
         this.server = server;
 
         if (this.options.testPage) {
@@ -204,6 +213,7 @@ export class ApiServer {
             await new Promise<void>(resolve => {
                 server.close(() => resolve());
                 server.closeAllConnections();
+                this.closeSockets?.();
             });
         }
     }
@@ -226,6 +236,8 @@ export class ApiServer {
                 model: `${this.options.modelId} int8`,
                 backend: 'cpu',
                 auth: !!this.options.apiKey,
+                // the test page opened with HTTP goes to HTTPS on this port
+                securePort: this.closeSockets ? this.address : undefined,
                 clients: this.clients,
                 queued: scheduler.queued,
                 busy: scheduler.isBusy,
