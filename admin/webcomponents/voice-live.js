@@ -254,6 +254,7 @@ class VoiceLive extends HTMLElement {
         };
         this.$('corrections').onchange = () => this.#render();
         this.$('language').onchange = () => {
+            this.#showLanguageHint();
             try {
                 localStorage.setItem(LANGUAGE_KEY, this.$('language').value);
             } catch {
@@ -395,7 +396,6 @@ class VoiceLive extends HTMLElement {
         const select = this.$('language');
         this.$('language-row').hidden = languages === undefined;
         this.$('language-label').textContent = this.#t('language');
-        this.$('language-hint').textContent = languages ? this.#t('languageHint') : '';
         if (!languages) {
             select.replaceChildren(new Option(this.#t('languageAuto'), ''));
         } else {
@@ -419,9 +419,18 @@ class VoiceLive extends HTMLElement {
                         ),
                 ),
             );
-            select.value = languages.list.includes(chosen) ? chosen : languages.default;
+            // The main model detects the language, but some languages have a model that is told it
+            if (!languages.default) {
+                select.prepend(new Option(this.#t('languageAuto'), ''));
+            }
+            select.value = languages.list.includes(chosen) ? chosen : (languages.default ?? '');
         }
+        this.#showLanguageHint();
         this.#update();
+    }
+
+    #showLanguageHint() {
+        this.$('language-hint').textContent = this.$('language').value ? this.#t('languageHint') : '';
     }
 
     /** Finds the instance and subscribes its status */

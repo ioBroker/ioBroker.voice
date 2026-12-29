@@ -6,6 +6,14 @@ export interface CorrectionRow {
     variants: string;
 }
 
+/** One row of "Model per language" in the instance settings */
+export interface LanguageModelRow {
+    /** ISO 639-1 code, e.g. "de" */
+    language: string;
+    /** Id of the model, e.g. "tinyasr" */
+    model: string;
+}
+
 export interface VoiceConfig {
     /** Set once the settings were taken over from ai-parakeet.<n> (the name of this adapter up to 0.1.x) */
     migratedFrom?: string;
@@ -33,6 +41,8 @@ export interface VoiceConfig {
 
     /** Speech recognition model: 'tinyasr' (default), 'canary-1b-v2' (both are told the language) or 'parakeet-tdt-0.6b-v3' */
     model: string;
+    /** Languages that another model recognizes. Empty = `model` for all */
+    languageModels: LanguageModelRow[];
     /** Directory of the model files. Empty = <iobroker-data>/voice/models */
     modelDir: string;
     /** Download the model if it is missing */

@@ -151,6 +151,196 @@
                     "lg": 4,
                     "xl": 4
                 },
+                "_headerLanguageModels": {
+                    "type": "header",
+                    "text": "Model per language",
+                    "size": 3,
+                    "newLine": true
+                },
+                "_languageModelsInfo": {
+                    "type": "staticText",
+                    "text": "A language can get another model than the one above, for example German: TinyASR. The language is the one of the request, otherwise the one of the system. Every model in this table is loaded in addition and needs its own memory. Without a row nothing changes.",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "languageModels": {
+                    "type": "table",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12,
+                    "items": [
+                        {
+                            "type": "select",
+                            "attr": "language",
+                            "title": "Language",
+                            "width": "40%",
+                            "noTranslation": true,
+                            "default": "de",
+                            "options": [
+                                {
+                                    "label": "Български (bg)",
+                                    "value": "bg"
+                                },
+                                {
+                                    "label": "Čeština (cs)",
+                                    "value": "cs"
+                                },
+                                {
+                                    "label": "Dansk (da)",
+                                    "value": "da"
+                                },
+                                {
+                                    "label": "Deutsch (de)",
+                                    "value": "de"
+                                },
+                                {
+                                    "label": "Ελληνικά (el)",
+                                    "value": "el"
+                                },
+                                {
+                                    "label": "English (en)",
+                                    "value": "en"
+                                },
+                                {
+                                    "label": "Español (es)",
+                                    "value": "es"
+                                },
+                                {
+                                    "label": "Eesti (et)",
+                                    "value": "et"
+                                },
+                                {
+                                    "label": "Suomi (fi)",
+                                    "value": "fi"
+                                },
+                                {
+                                    "label": "Français (fr)",
+                                    "value": "fr"
+                                },
+                                {
+                                    "label": "Hrvatski (hr)",
+                                    "value": "hr"
+                                },
+                                {
+                                    "label": "Magyar (hu)",
+                                    "value": "hu"
+                                },
+                                {
+                                    "label": "Italiano (it)",
+                                    "value": "it"
+                                },
+                                {
+                                    "label": "Lietuvių (lt)",
+                                    "value": "lt"
+                                },
+                                {
+                                    "label": "Latviešu (lv)",
+                                    "value": "lv"
+                                },
+                                {
+                                    "label": "Malti (mt)",
+                                    "value": "mt"
+                                },
+                                {
+                                    "label": "Nederlands (nl)",
+                                    "value": "nl"
+                                },
+                                {
+                                    "label": "Polski (pl)",
+                                    "value": "pl"
+                                },
+                                {
+                                    "label": "Português (pt)",
+                                    "value": "pt"
+                                },
+                                {
+                                    "label": "Română (ro)",
+                                    "value": "ro"
+                                },
+                                {
+                                    "label": "Русский (ru)",
+                                    "value": "ru"
+                                },
+                                {
+                                    "label": "Slovenčina (sk)",
+                                    "value": "sk"
+                                },
+                                {
+                                    "label": "Slovenščina (sl)",
+                                    "value": "sl"
+                                },
+                                {
+                                    "label": "Svenska (sv)",
+                                    "value": "sv"
+                                },
+                                {
+                                    "label": "Українська (uk)",
+                                    "value": "uk"
+                                },
+                                {
+                                    "label": "Afrikaans (af)",
+                                    "value": "af"
+                                },
+                                {
+                                    "label": "Bosanski (bs)",
+                                    "value": "bs"
+                                },
+                                {
+                                    "label": "Íslenska (is)",
+                                    "value": "is"
+                                },
+                                {
+                                    "label": "Македонски (mk)",
+                                    "value": "mk"
+                                },
+                                {
+                                    "label": "Norsk (no)",
+                                    "value": "no"
+                                },
+                                {
+                                    "label": "Shqip (sq)",
+                                    "value": "sq"
+                                },
+                                {
+                                    "label": "Српски (sr)",
+                                    "value": "sr"
+                                },
+                                {
+                                    "label": "中文 (zh)",
+                                    "value": "zh"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "select",
+                            "attr": "model",
+                            "title": "Model",
+                            "width": "60%",
+                            "noTranslation": true,
+                            "default": "tinyasr",
+                            "options": [
+                                {
+                                    "label": "Parakeet TDT 0.6B v3",
+                                    "value": "parakeet-tdt-0.6b-v3"
+                                },
+                                {
+                                    "label": "Canary 1B v2",
+                                    "value": "canary-1b-v2"
+                                },
+                                {
+                                    "label": "TinyASR",
+                                    "value": "tinyasr"
+                                }
+                            ]
+                        }
+                    ]
+                },
                 "modelDir": {
                     "type": "text",
                     "label": "Model directory",

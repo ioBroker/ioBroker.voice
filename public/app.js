@@ -127,21 +127,25 @@ function setLanguages(languages) {
   const key = JSON.stringify(languages ?? null);
   if (key === knownLanguages) return;
   knownLanguages = key;
-  languageHint.hidden = !languages;
   if (!languages) {
     languageSelect.replaceChildren(new Option(t('languageAuto'), ''));
     languageSelect.disabled = true;
+    languageHint.hidden = true;
     return;
   }
   const names = languages.list.map(code => [code, languageName(code)]).sort(([, a], [, b]) => a.localeCompare(b, lang));
   languageSelect.replaceChildren(...names.map(([code, name]) =>
     new Option(code === languages.default ? t('languageDefault', { language: name }) : name, code)));
+  // The main model detects the language, but some languages have a model that is told it
+  if (!languages.default) languageSelect.prepend(new Option(t('languageAuto'), ''));
   let saved = '';
   try { saved = localStorage.getItem('voice-language') || ''; } catch { /* storage blocked */ }
-  languageSelect.value = languages.list.includes(saved) ? saved : languages.default;
+  languageSelect.value = languages.list.includes(saved) ? saved : languages.default ?? '';
   languageSelect.disabled = false;
+  languageHint.hidden = !languageSelect.value;
 }
 languageSelect.onchange = () => {
+  languageHint.hidden = !languageSelect.value;
   try { localStorage.setItem('voice-language', languageSelect.value); } catch { /* storage blocked */ }
 };
 
@@ -198,7 +202,7 @@ async function cleanup(session) {
   if (session.socket && session.socket.readyState < WebSocket.CLOSING) session.socket.close();
   if (active === session) active = null;
   stopButton.disabled = true; clearButton.disabled = false;
-  startButton.disabled = false; languageSelect.disabled = !languageSelect.value;
+  startButton.disabled = false; languageSelect.disabled = languageSelect.options.length < 2;
 }
 async function fail(session, error) {
   if (active !== session || session.finished) return;
@@ -252,7 +256,7 @@ startButton.onclick = async () => {
         if (message.type === 'preparing') {
           if (session.finished) return;
           waitForAnswer();
-          status.textContent = t('preparing', { language: languageName(session.language), percent: message.percent });
+          status.textContent = session.language ? t('preparing', { language: languageName(session.language), percent: message.percent }) : t('downloading');
         } else if (message.type === 'ready') {
           setCorrectionStatus(message.corrections);
           window.clearTimeout(session.timeout);

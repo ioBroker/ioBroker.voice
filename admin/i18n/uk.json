@@ -73,5 +73,8 @@
   "TinyASR (small, is told the language)": "TinyASR (компактна, отримує мову)",
   "Parakeet TDT 0.6B v3 (detects the language)": "Parakeet TDT 0.6B v3 (визначає мову сам)",
   "Canary 1B v2 (is told the language)": "Canary 1B v2 (отримує мову)",
-  "Try the voice": "Перевірити голос"
+  "Try the voice": "Перевірити голос",
+  "Model per language": "Модель для мови",
+  "A language can get another model than the one above, for example German: TinyASR. The language is the one of the request, otherwise the one of the system. Every model in this table is loaded in addition and needs its own memory. Without a row nothing changes.": "Для мови можна вибрати іншу модель, ніж указана вище, наприклад німецька: TinyASR. Враховується мова запиту, а якщо її немає — мова системи. Кожна модель із цієї таблиці завантажується додатково й потребує власної пам'яті. Без рядків нічого не змінюється.",
+  "Language": "Мова"
 }

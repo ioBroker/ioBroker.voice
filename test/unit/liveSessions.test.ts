@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createCorrector } from '../../src/lib/corrections';
 import type { EngineResult } from '../../src/lib/engine';
 import { LiveSessions } from '../../src/lib/liveSessions';
+import { routedLanguages } from '../../src/lib/modelLanguages';
+import { ModelRouting } from '../../src/lib/modelRouting';
 import type { JobResult } from '../../src/lib/scheduler';
 import { ModelDownloadingError } from '../../src/lib/tinyasrPacks';
 import { Transcriber, type EngineLike } from '../../src/lib/transcriber';
@@ -144,6 +146,42 @@ describe('LiveSessions', () => {
         });
         assert.equal((odd.events as Answer[])[0].type, 'error');
         assert.equal(live.size, 0);
+    });
+
+    it('offers the languages of the table and uses the model of the chosen one', async () => {
+        const routing = new ModelRouting({
+            main: 'parakeet-tdt-0.6b-v3',
+            rows: [{ language: 'de', model: 'tinyasr' }],
+            systemLanguage: 'en',
+            warn: text => assert.fail(text),
+        });
+        const prepared: (string | undefined)[] = [];
+        const transcriber = new Transcriber({
+            engine: new FakeEngine(),
+            corrector: createCorrector([]),
+            maxAudioSeconds: 20,
+            ffmpegPath: () => '',
+            useHints: true,
+            // only the model of German is broken
+            unavailable: language => (routing.modelFor(language) === 'tinyasr' ? 'TinyASR is broken' : undefined),
+            prepare: language => {
+                prepared.push(language);
+                return Promise.resolve();
+            },
+            onResult: () => {},
+        });
+        live = new LiveSessions({
+            transcriber,
+            session: { threshold: 0.008, interval: 1, silence: 0.5 },
+            maxClients: 2,
+            languages: routedLanguages(routing, 'en'),
+        });
+        const { languages } = (await live.handle({ action: 'info' })) as Answer;
+        assert.equal(languages.default, undefined);
+        assert.deepEqual(languages.list, ['de']);
+        assert.equal((await live.handle({ action: 'start', language: 'de' })).error, 'TinyASR is broken');
+        assert.equal(typeof (await live.handle({ action: 'start' })).id, 'string');
+        assert.deepEqual(prepared, [undefined]);
     });
 
     it('limits the live tests together with the test page', async () => {
