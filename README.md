@@ -333,7 +333,7 @@ Microphone access requires HTTPS or localhost and browser permission. Automatic 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.5.0 (2026-12-29)
 
 - (@sadam6752-tech) New table "Model per language": a language can have another speech recognition model than the main one, e.g. German TinyASR and everything else Canary. It is empty by default, then nothing changes
 
@@ -356,10 +356,6 @@ Microphone access requires HTTPS or localhost and browser permission. Automatic 
 
 - (@GermanBluefox) Fixed the findings of the repository checker: responsive sizes in the admin, missing translations, Dependabot auto-merge workflow and old news entries (#7)
 - (@GermanBluefox) `common.webComponents` carries the short form of the wake word manifest (tag, name, icon, size), so that VIS-2, Aura and other hosts can list the widget before the adapter is installed; the build writes it with `iob-web-components sync-io-package`
-
-### 0.1.7 (2026-11-16)
-
-- (@GermanBluefox) **Renamed from ai-parakeet to voice.** A new instance takes over the settings, the downloaded model, the Piper files and the uploads of `ai-parakeet.<n>` with the same number, see [Moving from ai-parakeet](#moving-from-ai-parakeet)
 
 ## License
 

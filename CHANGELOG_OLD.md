@@ -1,4 +1,8 @@
 # Older changes
+## 0.1.7 (2026-11-16)
+
+- (@GermanBluefox) **Renamed from ai-parakeet to voice.** A new instance takes over the settings, the downloaded model, the Piper files and the uploads of `ai-parakeet.<n>` with the same number, see [Moving from ai-parakeet](#moving-from-ai-parakeet)
+
 ## 0.1.6 (2026-11-16)
 
 - (@GermanBluefox) The wake word widget can send recognized text to ioBroker.assistant (`ask`) as an alternative to smart-text2command

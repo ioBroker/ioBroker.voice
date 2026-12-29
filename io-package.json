@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "voice",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "news": {
+      "0.5.0": {
+        "en": "New table \"Model per language\": a language can have another speech recognition model than the main one, e.g. German TinyASR and everything else Canary. It is empty by default, then nothing changes",
+        "de": "Neue Tabelle \"Modell pro Sprache\": Eine Sprache kann ein anderes Spracherkennungsmodell als das Hauptmodell haben, z. B. Deutsch TinyASR und alles andere Canary. Sie ist anfangs leer, dann ändert sich nichts",
+        "ru": "Новая таблица \"Модель для языка\": для языка можно выбрать другую модель распознавания речи, чем основная, например TinyASR для немецкого и Canary для всех остальных. По умолчанию таблица пуста, тогда ничего не меняется",
+        "pt": "Nova tabela \"Modelo por idioma\": um idioma pode ter um modelo de reconhecimento de fala diferente do principal, por exemplo TinyASR para alemão e Canary para os restantes. Por predefinição está vazia e então nada muda",
+        "nl": "Nieuwe tabel \"Model per taal\": een taal kan een ander spraakherkenningsmodel hebben dan het hoofdmodel, bijvoorbeeld TinyASR voor Duits en Canary voor al het andere. Standaard is ze leeg, dan verandert er niets",
+        "fr": "Nouveau tableau \"Modèle par langue\" : une langue peut avoir un autre modèle de reconnaissance vocale que le modèle principal, par exemple TinyASR pour l'allemand et Canary pour tout le reste. Il est vide par défaut, alors rien ne change",
+        "it": "Nuova tabella \"Modello per lingua\": una lingua può avere un modello di riconoscimento vocale diverso da quello principale, per esempio TinyASR per il tedesco e Canary per tutto il resto. All'inizio è vuota e allora non cambia nulla",
+        "es": "Nueva tabla \"Modelo por idioma\": un idioma puede tener un modelo de reconocimiento de voz distinto del principal, por ejemplo TinyASR para alemán y Canary para todo lo demás. Está vacía por defecto y entonces no cambia nada",
+        "pl": "Nowa tabela \"Model dla języka\": język może mieć inny model rozpoznawania mowy niż główny, np. TinyASR dla niemieckiego i Canary dla pozostałych. Domyślnie jest pusta i wtedy nic się nie zmienia",
+        "uk": "Нова таблиця \"Модель для мови\": для мови можна вибрати іншу модель розпізнавання мовлення, ніж основна, наприклад TinyASR для німецької та Canary для всіх інших. Типово таблиця порожня, тоді нічого не змінюється",
+        "zh-cn": "新表格\"按语言选择模型\"：某种语言可以使用与主模型不同的语音识别模型，例如德语使用 TinyASR，其他语言使用 Canary。默认为空，此时一切保持不变"
+      },
       "0.4.0": {
         "en": "A third speech recognition model, TinyASR, is the default of new instances: 32 languages, about 35 MB per language group and about 300 MB of memory. It is told the language of the speech; a request without one is recognised in the language of the system. Existing instances keep their model\nThe test page opens with HTTPS even if admin and the API use HTTP, so the browser allows the microphone: the port of the server accepts both\nThe test page and the tab \"Live test\" show which language the model expects and let you choose another one; the status in the settings names the expected language, too",
         "de": "Neues Spracherkennungsmodell TinyASR als Standard neuer Instanzen: 32 Sprachen, etwa 35 MB je Sprachgruppe und etwa 300 MB Speicher. Man nennt ihm die gesprochene Sprache, sonst gilt die Systemsprache. Bestehende Instanzen behalten ihr Modell\nDie Testseite öffnet sich mit HTTPS, auch wenn Admin und API HTTP verwenden, damit der Browser das Mikrofon erlaubt: Der Port des Servers nimmt beides an\nDie Testseite und der Tab \"Live-Test\" zeigen, welche Sprache das Modell erwartet, und man kann eine andere wählen",
