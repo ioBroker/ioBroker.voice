@@ -199,7 +199,10 @@ export class LanguagePacks {
                     'model_not_ready',
                 );
             }
-            void this.download(pack, dir, spec);
+            // Another request may have started it during the check
+            if (!this.running.has(pack.id)) {
+                void this.download(pack, dir, spec);
+            }
         }
         throw new ModelDownloadingError(code, this.running.get(pack.id) ?? 0);
     }

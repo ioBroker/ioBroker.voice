@@ -79,7 +79,7 @@ Die Tabelle **Modell pro Sprache** gibt einer Sprache ein anderes Modell als das
 - Der Status im Reiter **Server** zeigt für jedes zusätzliche Modell eine Zeile. Die Datenpunkte `info.*` zeigen das Hauptmodell.
 - Die Testseite bietet auch die Sprachen der Tabelle an. Ist Parakeet das Hauptmodell, gibt es dort außerdem **wird automatisch erkannt**, außer die Systemsprache hat eine Zeile.
 
-Die Modelle von TinyASR für die Sprachen der Tabelle werden beim Start geladen, nicht erst mit der ersten Anfrage. Kann ein Modell die Sprache seiner Zeile nicht, wird die Zeile ignoriert; das steht im Log.
+Die Modelle von TinyASR für die Sprachen der Tabelle werden beim Start heruntergeladen, nicht erst mit der ersten Anfrage. Fehlt eines davon oder scheitert sein Download, funktionieren die Sprachen weiter, deren Modelle vorhanden sind; nur das Modell, mit dem TinyASR startet, muss da sein: das der Systemsprache oder das der ersten Zeile, wenn TinyASR ein zusätzliches Modell ist und die Systemsprache keine Zeile dafür hat. Kann ein Modell die Sprache seiner Zeile nicht, wird die Zeile ignoriert; das steht im Log.
 
 ## Voraussetzungen
 

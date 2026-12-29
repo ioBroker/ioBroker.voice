@@ -86,7 +86,7 @@ The table **Model per language** gives a language another model than the main on
 - Every model of the table is loaded next to the main one, in a process of its own, and needs its own memory. While one model is being downloaded or fails, the other languages still work; there is no fallback to another model.
 - The status in the tab **Server** shows a row for every additional model. The states `info.*` show the main model.
 
-The models of TinyASR for the languages of the table are downloaded at the start, not with the first request. A model that does not know the language of its row is not used; the log says so.
+The models of TinyASR for the languages of the table are downloaded at the start, not with the first request. If one of them is missing or cannot be downloaded, the languages whose models are there still work; only the model it starts with is always needed: the one of the system language, or of the first row if TinyASR is an additional model and the system language has no row for it. A model that does not know the language of its row is not used; the log says so.
 
 ## Requirements
 

@@ -50,21 +50,25 @@ export function startLanguage(options: Pick<SpeechModelOptions, 'language' | 'ro
 }
 
 /**
- * What must be there before the first request. TinyASR needs its engine and the models of the start language and of
- * all rows, so the first request in such a language is not answered with an error.
+ * What must be there before the model can be loaded. TinyASR needs its engine and the model of the start language;
+ * the ones of the other rows are not in the list, so a missing one does not stop the languages that are there.
  */
-export function modelParts(
-    id: ModelId,
-    modelDir: string,
-    language: string,
-    rowLanguages: readonly string[],
-): ModelPart[] {
+export function modelParts(id: ModelId, modelDir: string, language: string): ModelPart[] {
     const parts: ModelPart[] = [{ dir: modelDir, model: modelOf(id) }];
     if (id === TINYASR.id) {
-        const packs = new Set([undefined, ...rowLanguages].map(code => tinyAsrPack(code, language).pack));
-        parts.push(...[...packs].map(pack => ({ dir: packDir(modelDir, pack), model: packSpec(pack) })));
+        const { pack } = tinyAsrPack(undefined, language);
+        parts.push({ dir: packDir(modelDir, pack), model: packSpec(pack) });
     }
     return parts;
+}
+
+/** One language of every TinyASR model that the rows need in addition to the one of the start language */
+export function additionalPackLanguages(language: string, rowLanguages: readonly string[]): string[] {
+    const packs = new Set([tinyAsrPack(undefined, language).pack]);
+    return rowLanguages.filter(code => {
+        const { pack } = tinyAsrPack(code, language);
+        return !packs.has(pack) && !!packs.add(pack);
+    });
 }
 
 /** A speech recognition model: its files and the process that runs it */
@@ -79,6 +83,8 @@ export class SpeechModel {
     public progress = 0;
     private readonly parts: ModelPart[];
     private readonly packs: LanguagePacks | undefined;
+    /** Languages of the rows whose models are fetched in the background */
+    private readonly additional: string[];
 
     public constructor(private readonly options: SpeechModelOptions) {
         this.id = options.id;
@@ -86,9 +92,10 @@ export class SpeechModel {
         this.rowLanguages = options.rowLanguages;
         const tinyAsr = options.id === TINYASR.id;
         const language = tinyAsr ? startLanguage(options) : options.language;
-        this.parts = modelParts(this.id, this.dir, language, this.rowLanguages);
+        this.parts = modelParts(this.id, this.dir, language);
         this.engine = new Engine({ ...options, model: options.id, language });
         this.packs = tinyAsr ? new LanguagePacks({ ...options, language }) : undefined;
+        this.additional = tinyAsr ? additionalPackLanguages(language, this.rowLanguages) : [];
     }
 
     private setFiles(state: FilesState): void {
@@ -132,6 +139,21 @@ export class SpeechModel {
             }
             throw error;
         }
+        for (const language of this.additional) {
+            void this.fetchPack(language);
+        }
+    }
+
+    /** Gets the model of a row now, not with the first request. If that fails, only its languages are missing */
+    private async fetchPack(language: string): Promise<void> {
+        try {
+            await this.packs?.require(language);
+        } catch (error) {
+            // A download that was started is in the log already
+            if (!(error instanceof ModelDownloadingError) && !this.options.signal.aborted) {
+                this.options.log.warn(error.message);
+            }
+        }
     }
 
     private async download(missing: ModelPart[]): Promise<void> {
@@ -170,7 +192,7 @@ export class SpeechModel {
             throw new RequestError(this.error, 503, 'model_not_ready');
         }
         if (this.files !== 'available') {
-            // The files of the rows are on their way already: they must not be downloaded a second time
+            // The files are on their way already: they must not be downloaded a second time
             throw new ModelDownloadingError(language ?? this.options.language, this.progress);
         }
         await this.packs?.require(language);
