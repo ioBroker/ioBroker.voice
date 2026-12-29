@@ -162,7 +162,7 @@ Die Antwort enthält `text` (mit Korrekturen), `rawText` (wie vom Modell erkannt
 
 ## Live-Test im Admin
 
-Der Tab **Live-Test** der Instanz-Einstellungen nimmt das Mikrofon direkt dort auf und zeigt den erkannten Text live an, mit Zwischenergebnissen, dem Text mit und ohne Korrekturwörterbuch und den Rechenzeiten. Das Audio läuft über die Verbindung des Admins (`sendTo`), nicht zum Server des Adapters: Der Server braucht dafür weder HTTPS noch einen API-Schlüssel, und es funktioniert auch, wenn der Port des Servers belegt ist. Das Mikrofon erlaubt der Browser trotzdem nur, wenn der Admin selbst über HTTPS oder auf `localhost` geöffnet ist; sonst sagt der Tab das.
+Der Tab **Live-Test** der Instanz-Einstellungen nimmt das Mikrofon direkt dort auf und zeigt den erkannten Text live an, mit Zwischenergebnissen, dem Text mit und ohne Korrekturwörterbuch und den Rechenzeiten. Das Audio läuft über die Verbindung des Admins (`sendTo`), nicht zum Server des Adapters: Der Server braucht dafür weder HTTPS noch einen API-Schlüssel, und es funktioniert auch, wenn der Port des Servers belegt ist. Das Mikrofon erlaubt der Browser trotzdem nur, wenn der Admin selbst über HTTPS oder auf `localhost` geöffnet ist; sonst sagt der Tab das und bietet die Testseite an, die sich mit HTTPS öffnet.
 
 Der Tab ist eine Web-Komponente von [`@iobroker/web-components`](https://github.com/ioBroker/web-components) (`admin/webcomponents/voice-live.json`) und braucht einen Admin, der sie anzeigt. Andere Hosts von Web-Komponenten können sie ebenfalls zeigen; ihre Einstellung **Instanz** wählt die Instanz.
 

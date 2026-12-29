@@ -620,6 +620,47 @@
                     "lg": 12,
                     "xl": 12
                 },
+                "_liveInsecure": {
+                    "type": "infoBox",
+                    "title": "The microphone does not work here: admin is opened over HTTP",
+                    "text": "Browsers allow the microphone only over HTTPS or on localhost. Use the test page instead: it does the same and opens with HTTPS. If the browser warns about the certificate, confirm it once.",
+                    "boxType": "warning",
+                    "closeable": false,
+                    "hidden": "!_alive || window.isSecureContext || !data.testPage",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_liveOpenTestPage": {
+                    "type": "sendTo",
+                    "command": "openTestPage",
+                    "openUrl": true,
+                    "label": "Open test page",
+                    "icon": "web",
+                    "variant": "contained",
+                    "hidden": "!_alive || window.isSecureContext || !data.testPage",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "lg": 3,
+                    "xl": 3
+                },
+                "_liveInsecureNoPage": {
+                    "type": "infoBox",
+                    "title": "The microphone does not work here: admin is opened over HTTP",
+                    "text": "Browsers allow the microphone only over HTTPS or on localhost. Open admin over HTTPS, or enable the test page below, save and use it instead.",
+                    "boxType": "warning",
+                    "closeable": false,
+                    "hidden": "!_alive || window.isSecureContext || data.testPage",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "_live": {
                     "type": "custom",
                     "webComponent": "webcomponents/voice-live.json",
@@ -627,8 +668,7 @@
                         "instance": "voice.${_instance}"
                     },
                     "height": 560,
-                    "help": "The audio goes through the connection of admin: no HTTPS of the server and no API key needed. Admin itself must be opened over HTTPS or on localhost.",
-                    "hidden": "!_alive",
+                    "hidden": "!_alive || !window.isSecureContext",
                     "xs": 12,
                     "sm": 12,
                     "md": 12,

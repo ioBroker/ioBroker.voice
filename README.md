@@ -174,7 +174,7 @@ The answer contains `text` (with corrections), `rawText` (as recognized by the m
 
 ## Live test in admin
 
-The tab **Live test** of the instance settings records the microphone right there and shows the recognized text live, with intermediate results, the text with and without the correction dictionary and the computing times. The audio goes through the connection of admin (`sendTo`), not to the server of the adapter: the server needs neither HTTPS nor an API key for it, and it works while the port of the server is blocked. The browser still allows the microphone only if admin itself is opened over HTTPS or on `localhost`; otherwise the tab says so.
+The tab **Live test** of the instance settings records the microphone right there and shows the recognized text live, with intermediate results, the text with and without the correction dictionary and the computing times. The audio goes through the connection of admin (`sendTo`), not to the server of the adapter: the server needs neither HTTPS nor an API key for it, and it works while the port of the server is blocked. The browser still allows the microphone only if admin itself is opened over HTTPS or on `localhost`; otherwise the tab says so and offers the test page, which opens with HTTPS.
 
 The tab is a web component of [`@iobroker/web-components`](https://github.com/ioBroker/web-components) (`admin/webcomponents/voice-live.json`) and needs an admin that shows them. Other hosts of web components can show it as well; its setting **Instance** selects the instance.
 
@@ -333,6 +333,10 @@ Microphone access requires HTTPS or localhost and browser permission. Automatic 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (@GermanBluefox) If admin is opened over HTTP, the tab "Live test" says that the microphone does not work there and offers the test page, which opens with HTTPS
+
 ### 0.5.0 (2026-12-29)
 
 - (@sadam6752-tech) New table "Model per language": a language can have another speech recognition model than the main one, e.g. German TinyASR and everything else Canary. It is empty by default, then nothing changes
