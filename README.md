@@ -333,7 +333,7 @@ Microphone access requires HTTPS or localhost and browser permission. Automatic 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.5.1 (2026-12-29)
 
 - (@GermanBluefox) If admin is opened over HTTP, the tab "Live test" says that the microphone does not work there and offers the test page, which opens with HTTPS
 
@@ -355,11 +355,6 @@ Microphone access requires HTTPS or localhost and browser permission. Automatic 
 ### 0.2.0 (2026-11-18)
 
 - (@sadam6752-tech) A second speech recognition model, NVIDIA Canary 1B v2 (setting "Speech recognition model"): it is told the language of the speech (`language` of `sendTo`, of the OpenAI API, of `start` of the live test and of `hello` of the WebSocket; ioBroker.assistant sends the language of the wake word), so accented speech stays in its language instead of turning into English or Cyrillic words; about twice the time of Parakeet
-
-### 0.1.8 (2026-11-17)
-
-- (@GermanBluefox) Fixed the findings of the repository checker: responsive sizes in the admin, missing translations, Dependabot auto-merge workflow and old news entries (#7)
-- (@GermanBluefox) `common.webComponents` carries the short form of the wake word manifest (tag, name, icon, size), so that VIS-2, Aura and other hosts can list the widget before the adapter is installed; the build writes it with `iob-web-components sync-io-package`
 
 ## License
 

@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "voice",
-    "version": "0.5.0",
+    "version": "0.5.1",
     "news": {
+      "0.5.1": {
+        "en": "If admin is opened over HTTP, the tab \"Live test\" says that the microphone does not work there and offers the test page, which opens with HTTPS",
+        "de": "Ist der Admin über HTTP geöffnet, sagt der Tab \"Live-Test\", dass das Mikrofon dort nicht funktioniert, und bietet die Testseite an, die sich mit HTTPS öffnet",
+        "ru": "Если admin открыт по HTTP, вкладка \"Живой тест\" сообщает, что микрофон там не работает, и предлагает тестовую страницу, которая открывается по HTTPS",
+        "pt": "Se o admin estiver aberto por HTTP, o separador \"Teste ao vivo\" indica que o microfone não funciona ali e oferece a página de teste, que abre com HTTPS",
+        "nl": "Als admin via HTTP is geopend, meldt het tabblad \"Live-test\" dat de microfoon daar niet werkt en biedt het de testpagina aan, die met HTTPS opent",
+        "fr": "Si admin est ouvert en HTTP, l'onglet \"Test en direct\" indique que le microphone n'y fonctionne pas et propose la page de test, qui s'ouvre en HTTPS",
+        "it": "Se admin è aperto tramite HTTP, la scheda \"Test dal vivo\" indica che lì il microfono non funziona e offre la pagina di test, che si apre con HTTPS",
+        "es": "Si admin está abierto por HTTP, la pestaña \"Prueba en directo\" indica que el micrófono no funciona allí y ofrece la página de prueba, que se abre con HTTPS",
+        "pl": "Jeśli admin jest otwarty przez HTTP, karta \"Test na żywo\" informuje, że mikrofon tam nie działa, i proponuje stronę testową, która otwiera się przez HTTPS",
+        "uk": "Якщо admin відкрито через HTTP, вкладка \"Живий тест\" повідомляє, що мікрофон там не працює, і пропонує тестову сторінку, яка відкривається через HTTPS",
+        "zh-cn": "如果通过 HTTP 打开 admin，\"实时测试\"选项卡会提示麦克风在那里无法使用，并提供以 HTTPS 打开的测试页面"
+      },
       "0.5.0": {
         "en": "New table \"Model per language\": a language can have another speech recognition model than the main one, e.g. German TinyASR and everything else Canary. It is empty by default, then nothing changes",
         "de": "Neue Tabelle \"Modell pro Sprache\": Eine Sprache kann ein anderes Spracherkennungsmodell als das Hauptmodell haben, z. B. Deutsch TinyASR und alles andere Canary. Sie ist anfangs leer, dann ändert sich nichts",
@@ -80,19 +93,6 @@
         "pl": "**Zmiana nazwy z ai-parakeet na głos.** Nowa instancja przejmuje ustawienia, pobrany model, pliki Piper i przesłane pliki `ai-parakeet. <n>`z tym samym numerem, patrz [Przenoszenie z ai-parakeet] (#moving -from-ai-parakeet)",
         "uk": "**Перейменовано з ai-parakeet на голос.** Новий екземпляр бере на себе налаштування, завантажену модель, файли Piper та завантаження `ai-parakeet. <n>`з таким же числом див. [Перехід від ай-папуги] (#moving -from-ai-parakeet)",
         "zh-cn": "**从 ai-parakeet 重命名为语音。** 一个新实例将接管设置、下载的模型、Piper 文件和 “ai-parakeet” 的上传。<n>`使用相同的数字，请参阅 [从 ai-parakeet 移动] (#moving-from-ai-parakeet)"
-      },
-      "0.1.6": {
-        "en": "The wake word widget can send recognized text to ioBroker.assistant (`ask`) as an alternative to smart-text2command\nRemoved the npm workspace, so the release script works again",
-        "de": "Das Wake-Word-Widget kann erkannten Text als Alternative zu smart-text2command an ioBroker.Assistant (`ask`) senden\nNPM-Workspace entfernt, das Release-Script läuft wieder",
-        "ru": "Виджет wake Word может отправлять распознанный текст в IOBroker.assistant (`ask`) в качестве альтернативы smart-text2command\nУдалено рабочее пространство npm, поэтому сценарий выпуска снова работает",
-        "pt": "O widget wake word pode enviar texto reconhecido para IOBroker.assistant (`ask`) em vez de smart-text2command\nRemovido o npm workspace e o script de lançamento volta",
-        "nl": "De wake-word-widget kan herkende tekst naar IOBroker.Assistant (`ask`) sturen als alternatief voor smart-text2command\nDe npm-werkruimte is verwijderd, dus het releasescript werkt weer",
-        "fr": "Le widget Wake Word peut envoyer du texte reconnu à IOBroker.assistant (`ask`) au lieu de smart-text2command\nL'espace de travail npm a été supprimé pour que le script redémarre",
-        "it": "Il widget Wake Word può inviare testo riconosciuto a IOBroker.Assistant (`ask`) invece di smart-text2command\nRimosso il workspace npm, lo script di rilascio funziona",
-        "es": "El widget wake word puede enviar texto reconocido a IOBroker.Assistant (`ask`) como alternativa a smart-text2command\nSe quitó el espacio de trabajo de npm para que el guion vuelva a funcionar",
-        "pl": "Widżet typu wake word może wysyłać rozpoznany tekst do IOBroker.Assistant (`ask`) jako alternatywa dla smart-text2command\nUsunięto obszar roboczy npm, więc skrypt wydania działa ponownie",
-        "uk": "Віджет слова пробудження може надсилати розпізнаний текст на IObroker.assistant (`ask`) як альтернативу smart-text2command\nВилучено робочу область npm, тому сценарій випуску знову працює",
-        "zh-cn": "作为 smart-text2command 的替代方案，Wake Word 控件可以向 iobroker.Assistant (`ask`) 发送识别出的文本\n移除了 npm 工作区，因此发布脚本可以再次运行"
       }
     },
     "titleLang": {
